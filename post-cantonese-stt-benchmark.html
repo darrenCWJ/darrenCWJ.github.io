@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Benchmarking Cantonese STT across five providers | Darren Chua</title>
+<meta name="description" content="What happened when I ran the same forty minutes of Cantonese audio through Google, ElevenLabs, Whisper, faster-whisper and Tencent."/>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="canonical" href="https://darrencwj.github.io/post-cantonese-stt-benchmark.html"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://darrencwj.github.io/post-cantonese-stt-benchmark.html"/>
+<meta property="og:title" content="Benchmarking Cantonese STT across five providers"/>
+<meta property="og:description" content="What happened when I ran the same forty minutes of Cantonese audio through Google, ElevenLabs, Whisper, faster-whisper and Tencent."/>
+<meta property="og:image" content="https://darrencwj.github.io/images/og-cover.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Benchmarking Cantonese STT across five providers"/>
+<meta name="twitter:description" content="What happened when I ran the same forty minutes of Cantonese audio through Google, ElevenLabs, Whisper, faster-whisper and Tencent."/>
+<meta name="twitter:image" content="https://darrencwj.github.io/images/og-cover.png"/>
+<link rel="stylesheet" href="tailwind.css"/>
+<style id="theme-vars">:root { --c-background: 7 18 42; --c-surface: 7 18 42; --c-surface-dim: 7 18 42; --c-surface-bright: 47 57 82; --c-surface-container-lowest: 3 13 37; --c-surface-container-low: 16 27 51; --c-surface-container: 21 31 55; --c-surface-container-high: 31 41 66; --c-surface-container-highest: 42 52 78; --c-on-surface: 217 226 255; --c-on-surface-variant: 212 197 171; --c-outline: 156 143 120; --c-outline-variant: 80 69 50; --c-primary: 255 226 171; --c-on-primary: 64 45 0; --c-primary-container: 255 191 0; --c-on-primary-container: 109 80 0; --c-primary-fixed-dim: 251 188 0; --c-secondary-container: 255 86 37; --c-on-secondary-container: 84 17 0; --c-tertiary: 219 230 255; --c-on-tertiary: 35 49 72; --c-on-background: 217 226 255; --c-surface-variant: 42 52 78; --c-surface-tint: 251 188 0; }</style>
+<link rel="stylesheet" href="posts.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<nav class="post-nav">
+  <a class="post-nav-brand" href="index.html">DARREN.CWJ</a>
+  <div class="post-nav-links">
+    <a href="index.html#projects">Works</a>
+    <a href="index.html#timeline">Experience</a>
+    <a href="index.html#certs">Certs</a>
+    <a href="posts.html" class="is-current">Posts</a>
+    <a href="index.html#contact">Connect</a>
+  </div>
+</nav>
+
+<div class="post-shell">
+  <aside class="post-sidebar" id="post-sidebar"><div class="post-side-label">BROWSE</div><div class="post-side-group is-open"><button type="button" class="post-side-cat" aria-expanded="true"><span class="post-side-caret">&#9656;</span><span class="post-side-name">AI ENGINEERING</span><span class="post-side-count">1</span></button><div class="post-side-list"><a class="post-side-item is-current" href="post-cantonese-stt-benchmark.html">Benchmarking Cantonese STT across five providers</a></div></div></aside>
+  <button class="post-chev" id="post-chev" type="button" aria-expanded="true"
+          aria-controls="post-sidebar" aria-label="Toggle post navigation">&lsaquo;</button>
+  <div class="post-scrim" id="post-scrim" hidden></div>
+
+  <main class="post-main">
+    <nav class="post-crumb" aria-label="Breadcrumb">
+      <a href="index.html">HOME</a> / <a href="posts.html">POSTS</a> / <span>AI ENGINEERING</span>
+    </nav>
+    <h1 class="post-title">Benchmarking Cantonese STT across five providers</h1>
+    <div class="post-meta">2026-05-14 · 1 MIN READ</div>
+    <div class="post-tags"><span class="post-tag">WHISPER</span><span class="post-tag">BENCHMARK</span><span class="post-tag">SPEECH AI</span></div>
+    
+    <article class="post-panel"><p>Cantonese is badly served by mainstream speech-to-text. Most providers train
+predominantly on Mandarin and treat Cantonese as a dialect variant, which shows
+up immediately in word error rate on conversational audio.</p>
+<h2 id="why-cantonese-is-hard" tabindex="-1">Why Cantonese is hard</h2>
+<p>Tonal density, heavy code-switching with English, and very little clean training
+data in the open. A model that scores well on read speech falls apart on two
+people talking over each other in a kitchen.</p>
+<h2 id="the-five-providers" tabindex="-1">The five providers</h2>
+<p>I tested Google STT, ElevenLabs, OpenAI Whisper, faster-whisper, and Tencent
+against the same forty minutes of audio.</p>
+<div class="markdown-alert markdown-alert-note"><p class="markdown-alert-title"><svg class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p>faster-whisper and Whisper share the same weights — the gap between them is
+pure inference tuning, not model quality.</p>
+</div>
+<h3 id="rate-limits-worth-knowing" tabindex="-1">Rate limits worth knowing</h3>
+<div class="markdown-alert markdown-alert-warning"><p class="markdown-alert-title"><svg class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p>Tencent rate-limits aggressively above 20 concurrent requests. Batch accordingly
+or you will spend an afternoon debugging phantom failures.</p>
+</div>
+<h2 id="method" tabindex="-1">Method</h2>
+<p>Each clip ran through every provider with identical audio preprocessing.</p>
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-python"><span class="line"><span style="color:#F97583;--shiki-dark:#F97583">for</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> provider </span><span style="color:#F97583;--shiki-dark:#F97583">in</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> PROVIDERS</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    result </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> provider.transcribe(clip, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">language</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"yue"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    scores[provider.name].append(wer(result.text, clip.reference))</span></span></code></pre>
+<h2 id="results" tabindex="-1">Results</h2>
+<p>The spread was wider than expected, and the cheapest option was not the worst.</p>
+<h2 id="what-i-would-do-differently" tabindex="-1">What I would do differently</h2>
+<p>Collect more spontaneous conversational audio before trusting any of these numbers.</p>
+</article>
+    <nav class="post-pager"><span></span><span></span></nav>
+  </main>
+
+  <aside class="post-toc" id="post-toc">
+    <div class="post-toc-head">ON THIS PAGE</div>
+    <nav class="post-toc-list"><a class="post-toc-link post-toc-l2" href="#why-cantonese-is-hard">Why Cantonese is hard</a><a class="post-toc-link post-toc-l2" href="#the-five-providers">The five providers</a><a class="post-toc-link post-toc-l3" href="#rate-limits-worth-knowing">Rate limits worth knowing</a><a class="post-toc-link post-toc-l2" href="#method">Method</a><a class="post-toc-link post-toc-l2" href="#results">Results</a><a class="post-toc-link post-toc-l2" href="#what-i-would-do-differently">What I would do differently</a></nav>
+  </aside>
+</div>
+
+<div class="post-sheet-scrim" id="sheet-scrim" hidden></div>
+<button class="post-sheet-bar" id="sheet-bar" type="button" aria-expanded="false" aria-controls="post-sheet">
+  <span class="post-sheet-bar-text">
+    <span class="post-sheet-bar-label">ON THIS PAGE</span>
+    <span class="post-sheet-bar-current" id="sheet-current">Why Cantonese is hard</span>
+  </span>
+  <span class="post-sheet-caret">&#9652;</span>
+</button>
+<div class="post-sheet" id="post-sheet" hidden>
+  <div class="post-sheet-grab"></div>
+  <div class="post-sheet-seg" role="tablist">
+    <button type="button" role="tab" id="seg-sections" class="is-on" aria-selected="true">ON THIS PAGE</button>
+    <button type="button" role="tab" id="seg-posts" aria-selected="false">ALL POSTS (1)</button>
+  </div>
+  <div class="post-sheet-filter" id="sheet-filter" hidden>
+    <input type="search" id="sheet-filter-input" placeholder="Filter posts…" aria-label="Filter posts"/>
+  </div>
+  <div class="post-sheet-scroll" id="sheet-scroll"></div>
+</div>
+
+<script src="posts-index.js"></script>
+<script src="posts-nav.js"></script>
+</body>
+</html>
