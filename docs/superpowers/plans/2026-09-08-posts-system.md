@@ -1703,6 +1703,16 @@ In the mobile menu, after the `#projects` link (line 354), add:
 </section>
 ```
 
+- [ ] **Step 3b: Renumber the Contact section**
+
+The Contact section's kicker is already `07. OPEN_PROTOCOL`, so inserting `07. FIELD_NOTES`
+above it puts two adjacent sections at 07. In `index.html` (around line 738), change Contact's
+kicker to `08. OPEN_PROTOCOL`. Change only that number.
+
+Final sequence: `01. EVOLUTION_LOG`, `02. VERIFIED_CERTS`, `03. CAPABILITY_MATRIX`,
+`04. ACTIVE_DEPLOYMENTS`, `05. TEMPORAL_LOGS`, `06. CURRENTLY_PROCESSING`,
+`07. FIELD_NOTES`, `08. OPEN_PROTOCOL`.
+
 - [ ] **Step 4: Add the teaser renderer**
 
 Inside the same `<script>` block that renders projects, immediately after the closing `}` of the `if (pgEl && window.PROJECTS) { … }` block (line 1257), add:
