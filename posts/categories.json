@@ -1,0 +1,5 @@
+[
+  { "dir": "ai-engineering", "name": "AI ENGINEERING", "blurb": "Models, evals, agents." },
+  { "dir": "data-platform",  "name": "DATA PLATFORM",  "blurb": "Pipelines and warehouses." },
+  { "dir": "automation",     "name": "AUTOMATION",     "blurb": "Things that run themselves." }
+]
