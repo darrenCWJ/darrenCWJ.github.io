@@ -512,10 +512,9 @@ export function figurePlugin(md) {
     tok.attrSet('decoding', 'async');
     // Only move the title into a figcaption for standalone figures. An image
     // inline in a sentence keeps its title — that is what Markdown means by it.
-    const asFigure = Boolean(tok.meta?.figure && title);
-    if (asFigure) tok.attrs = tok.attrs.filter(a => a[0] !== 'title');
+    if (tok.meta?.figure && title) tok.attrs = tok.attrs.filter(a => a[0] !== 'title');
     const img = base ? base(tokens, idx, opts, env, self) : self.renderToken(tokens, idx, opts);
-    return asFigure
+    return tok.meta?.figure && title
       ? `${img}<figcaption>${md.utils.escapeHtml(title)}</figcaption>`
       : img;
   };
