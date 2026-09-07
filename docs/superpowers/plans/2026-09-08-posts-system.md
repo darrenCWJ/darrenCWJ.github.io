@@ -15,6 +15,14 @@
 - **Node ≥ 20** required (shiki floor); local is v24.14.1. All build code is ESM `.mjs`.
 - **Post pages must NOT rely on Tailwind utility classes.** `tailwind.css` is a checked-in artifact whose `content` globs cover only `index.html`, `case-study-*.html`, `content.js`, `projects.js`, `case-study-*.js`. Verified missing from the compiled CSS: `sticky`, `top-24`, `overflow-y-auto`, `lg:grid-cols-3`, `xl:block`. **All post-page layout goes in the hand-written `posts.css`.** The only Tailwind classes permitted in post templates are those copied verbatim from `index.html`'s nav block, which are already compiled.
 - **`tailwind.config.js` and `tailwind.css` are never modified.**
+- **Any Tailwind class added to `index.html` must already exist in `tailwind.css`.** The
+  compiled file contains only the utilities the current markup uses — verified absent, for
+  example: `px-md`, `py-sm`, `px-xs`, `py-lg`, `px-xl`. Verified present: `px-lg`, `py-md`,
+  `px-sm`, `py-xs`, `py-xl`, `p-md`, `md:grid-cols-3`, `space-y-2`, `text-[10px]`,
+  `border-amber-500/10`. Before using any class not already in `index.html`, check it:
+  `grep -F '.the\:class-name' tailwind.css`. The custom classes `glass-card`, `glow-hover`,
+  `thermal-chip` and `scramble` are defined in `index.html`'s inline `<style>`, not in
+  `tailwind.css` — usable in `index.html` only, never in post pages.
 - **`projects.js`, `content.js`, and all `case-study-*.html` / `case-study-*.js` files are never modified.**
 - **Article column ≤ 72ch.** Body text `#e9f0ff`, 17px, line-height 1.75. Panel `#111c33`, border `1px solid rgba(219,230,255,.09)`.
 - **Amber `#fbbc00` is an accent only** — never the colour of body prose.
@@ -1679,7 +1687,7 @@ In the mobile menu, after the `#projects` link (line 354), add:
         <h2 class="font-headline-xl text-headline-xl text-on-surface mt-2">Writing</h2>
       </div>
       <a href="posts.html"
-         class="inline-flex items-center gap-2 border border-primary-container/30 px-md py-sm font-label-caps uppercase tracking-widest text-primary-fixed-dim hover:bg-primary-container/10 transition-all"
+         class="inline-flex items-center gap-2 border border-primary-container/30 px-lg py-md font-label-caps uppercase tracking-widest text-primary-fixed-dim hover:bg-primary-container/10 transition-all"
          style="color:#fbbc00">
         <span class="material-symbols-outlined text-[18px]">article</span>
         All Posts
