@@ -100,8 +100,8 @@ Every task uses this `post` object. Defined once here; do not rename fields.
   "scripts": {
     "build:posts": "node scripts/build-posts.mjs",
     "dev": "node scripts/dev-server.mjs",
-    "test": "node --test scripts/__tests__/",
-    "test:coverage": "node --test --experimental-test-coverage scripts/__tests__/"
+    "test": "node --test \"scripts/__tests__/**/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage \"scripts/__tests__/**/*.test.mjs\""
   },
   "devDependencies": {
     "@shikijs/markdown-it": "^4.4.3",
