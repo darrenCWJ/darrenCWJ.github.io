@@ -1447,7 +1447,10 @@ if (isCli) {
     for (const f of written) console.log(`  ${f}`);
   } catch (err) {
     console.error(`\n${err.message}\n`);
-    process.exit(1);
+    // Set the code rather than calling process.exit(): forcing an exit while
+    // fs/promises handles are still pending trips a libuv assertion on Windows
+    // and reports 127 instead of 1, which would confuse publish.bat's guard.
+    process.exitCode = 1;
   }
 }
 ```
