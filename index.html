@@ -31,6 +31,7 @@
 </script>
 <script src="content.js"></script>
 <script src="projects.js"></script>
+<script src="posts-index.js"></script>
 <link rel="stylesheet" href="tailwind.css"/>
 <style id="theme-vars">:root { --c-background: 7 18 42; --c-surface: 7 18 42; --c-surface-dim: 7 18 42; --c-surface-bright: 47 57 82; --c-surface-container-lowest: 3 13 37; --c-surface-container-low: 16 27 51; --c-surface-container: 21 31 55; --c-surface-container-high: 31 41 66; --c-surface-container-highest: 42 52 78; --c-on-surface: 217 226 255; --c-on-surface-variant: 212 197 171; --c-outline: 156 143 120; --c-outline-variant: 80 69 50; --c-primary: 255 226 171; --c-on-primary: 64 45 0; --c-primary-container: 255 191 0; --c-on-primary-container: 109 80 0; --c-primary-fixed-dim: 251 188 0; --c-secondary-container: 255 86 37; --c-on-secondary-container: 84 17 0; --c-tertiary: 219 230 255; --c-on-tertiary: 35 49 72; --c-on-background: 217 226 255; --c-surface-variant: 42 52 78; --c-surface-tint: 251 188 0; }</style>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
@@ -330,6 +331,7 @@
     <a href="#systems"   class="text-on-surface/60 hover:text-primary-fixed-dim transition-colors duration-200" style="--tw-text-opacity:1">Evolution</a>
     <a href="#skills"    class="text-on-surface/60 hover:text-primary-fixed-dim transition-colors duration-200">Skills</a>
     <a href="#projects"  class="text-on-surface/60 hover:text-primary-fixed-dim transition-colors duration-200">Works</a>
+    <a href="posts.html" class="text-on-surface/60 hover:text-primary-fixed-dim transition-colors duration-200">Posts</a>
     <a href="#timeline"  class="text-on-surface/60 hover:text-primary-fixed-dim transition-colors duration-200">Experience</a>
     <a href="#certs"     class="text-on-surface/60 hover:text-primary-fixed-dim transition-colors duration-200">Certs</a>
     <a href="#contact"   class="text-on-surface/60 hover:text-primary-fixed-dim transition-colors duration-200">Connect</a>
@@ -352,6 +354,7 @@
   <a href="#systems"  onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block font-label-caps uppercase text-on-surface/70 hover:text-primary-fixed-dim">Evolution</a>
   <a href="#skills"   onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block font-label-caps uppercase text-on-surface/70 hover:text-primary-fixed-dim">Skills</a>
   <a href="#projects" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block font-label-caps uppercase text-on-surface/70 hover:text-primary-fixed-dim">Works</a>
+  <a href="posts.html" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block font-label-caps uppercase text-on-surface/70 hover:text-primary-fixed-dim">Posts</a>
   <a href="#timeline" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block font-label-caps uppercase text-on-surface/70 hover:text-primary-fixed-dim">Experience</a>
   <a href="#certs"    onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block font-label-caps uppercase text-on-surface/70 hover:text-primary-fixed-dim">Certs</a>
   <a href="#contact"  onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block font-label-caps uppercase text-on-surface/70 hover:text-primary-fixed-dim">Connect</a>
@@ -700,6 +703,27 @@
 
     <!-- Learning cards rendered from content.js → currentlyProcessing -->
     <div id="learning-cards" class="grid grid-cols-1 md:grid-cols-3 gap-gutter"></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     07. FIELD LOGS (Posts teaser)
+════════════════════════════════════ -->
+<section id="posts-teaser-section" class="py-xl border-t border-amber-500/10" hidden>
+  <div class="max-w-7xl mx-auto px-margin">
+    <div class="mb-lg flex justify-between items-end flex-wrap gap-md">
+      <div>
+        <span class="font-label-caps scramble text-label-caps uppercase tracking-widest" style="color:#fbbc00">07. FIELD_NOTES</span>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface mt-2">Writing</h2>
+      </div>
+      <a href="posts.html"
+         class="inline-flex items-center gap-2 border border-primary-container/30 px-lg py-md font-label-caps uppercase tracking-widest text-primary-fixed-dim hover:bg-primary-container/10 transition-all"
+         style="color:#fbbc00">
+        <span class="material-symbols-outlined text-[18px]">article</span>
+        All Posts
+      </a>
+    </div>
+    <div id="posts-teaser" class="grid grid-cols-1 md:grid-cols-3 gap-gutter"></div>
   </div>
 </section>
 
@@ -1234,8 +1258,16 @@
       var dateClass  = st.dateClass  || '';
       var subClass   = st.subtitleClass || '';
       var tags = p.tags.map(function (t) { return '<span class="thermal-chip px-2 py-1 text-[10px] font-bold">' + t + '</span>'; }).join('');
-      var caseStudy = p.caseStudyUrl
-        ? '<div class="flex items-center gap-2 pt-3"><a href="' + p.caseStudyUrl + '" class="flex items-center gap-1 px-3 py-1 font-label-caps text-[10px] uppercase font-bold transition-all hover:shadow-[0_0_14px_rgba(219,230,255,0.3)]" style="background:rgba(219,230,255,0.08);border:1px solid rgba(219,230,255,0.2);color:#dbe6ff"><span class="material-symbols-outlined text-[13px]">article</span> Read Case Study</a></div>'
+      var links = [];
+      if (p.caseStudyUrl) {
+        links.push('<a href="' + p.caseStudyUrl + '" class="flex items-center gap-1 px-3 py-1 font-label-caps text-[10px] uppercase font-bold transition-all hover:shadow-[0_0_14px_rgba(219,230,255,0.3)]" style="background:rgba(219,230,255,0.08);border:1px solid rgba(219,230,255,0.2);color:#dbe6ff"><span class="material-symbols-outlined text-[13px]">article</span> Read Case Study</a>');
+      }
+      var postUrl = window.POSTS_BY_PROJECT && window.POSTS_BY_PROJECT[p.title];
+      if (postUrl) {
+        links.push('<a href="' + postUrl + '" class="flex items-center gap-1 px-3 py-1 font-label-caps text-[10px] uppercase font-bold transition-all hover:shadow-[0_0_14px_rgba(255,191,0,0.3)]" style="background:rgba(255,191,0,0.08);border:1px solid rgba(255,191,0,0.25);color:#fbbc00"><span class="material-symbols-outlined text-[13px]">edit_note</span> Read Post</a>');
+      }
+      var caseStudy = links.length
+        ? '<div class="flex items-center gap-2 pt-3 flex-wrap">' + links.join('') + '</div>'
         : '';
       var headerInner = p.image
         ? '<img src="' + p.image + '" alt="' + p.title + ' preview" class="w-full h-full object-cover object-center" />'
@@ -1254,6 +1286,24 @@
         + '<div class="flex flex-wrap gap-1 pt-2">' + tags + '</div>'
         + caseStudy
         + '</div></div>';
+    }).join('');
+  }
+
+  // ── Posts teaser ──────────────────────────────────────────────
+  var ptEl = document.getElementById('posts-teaser');
+  var ptSection = document.getElementById('posts-teaser-section');
+  if (ptEl && ptSection && window.POSTS && window.POSTS.length) {
+    ptSection.hidden = false;
+    ptEl.innerHTML = window.POSTS.slice(0, 3).map(function (p) {
+      var tags = p.tags.slice(0, 3).map(function (t) {
+        return '<span class="thermal-chip px-2 py-1 text-[10px] font-bold">' + t + '</span>';
+      }).join('');
+      return '<a href="' + p.url + '" class="glass-card glow-hover transition-all p-md block space-y-2">'
+        + '<span class="font-mono text-[10px] tracking-widest" style="color:#fbbc00">' + p.categoryName + '</span>'
+        + '<h3 class="font-headline-md text-on-surface" style="font-size:19px">' + p.title + '</h3>'
+        + '<p class="font-mono text-[10px] text-on-surface/45">' + p.date + ' · ' + p.readingTime + ' MIN READ</p>'
+        + '<p class="text-sm text-on-surface-variant">' + p.summary + '</p>'
+        + '<div class="flex flex-wrap gap-1 pt-2">' + tags + '</div></a>';
     }).join('');
   }
 })();
