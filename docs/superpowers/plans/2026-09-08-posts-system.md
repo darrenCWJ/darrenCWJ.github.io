@@ -830,7 +830,7 @@ Placeholders are `{{name}}`. The `<style id="theme-vars">` block is copied verba
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 </head>
-<body class="bg-background">
+<body>
 
 <nav class="post-nav">
   <a class="post-nav-brand" href="index.html">DARREN.CWJ</a>
@@ -1523,7 +1523,7 @@ Full styling arrives in Task 7; this satisfies the build now. Copy the `<head>` 
 <link rel="stylesheet" href="posts.css"/>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
 </head>
-<body class="bg-background">
+<body>
 
 <nav class="post-nav">
   <a class="post-nav-brand" href="index.html">DARREN.CWJ</a>
