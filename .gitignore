@@ -19,3 +19,6 @@ GPUCache/
 
 # Brainstorm visual companion
 .superpowers/
+
+# Node
+node_modules/
