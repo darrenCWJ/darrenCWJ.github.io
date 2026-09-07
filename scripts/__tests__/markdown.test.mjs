@@ -38,6 +38,7 @@ test('an image inline in a sentence stays a plain img inside the paragraph', () 
   const out = md.render('Some text ![inline](z.png "T") more text.');
   assert.match(out, /<p>Some text <img/);
   assert.doesNotMatch(out, /<figure/);
+  assert.match(out, /title="T"/);
 });
 
 test('code blocks are highlighted at build time', () => {
