@@ -61,3 +61,7 @@ test('cover image renders when present', () => {
 test('theme-vars block is present so colours resolve', () => {
   assert.match(page, /<style id="theme-vars">/);
 });
+
+test('page does not contain Tailwind bg-background utility class', () => {
+  assert.doesNotMatch(page, /bg-background/);
+});
