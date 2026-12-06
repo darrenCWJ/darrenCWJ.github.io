@@ -37,25 +37,53 @@ function tocHtml(toc) {
 }
 
 function sidebarHtml(categories, posts, currentSlug) {
+  const renderLink = (p, stepNum) => {
+    const cls = `post-side-item${stepNum != null ? ' is-step' : ''}${p.slug === currentSlug ? ' is-current' : ''}`;
+    const num = stepNum != null ? `<span class="post-side-step">${stepNum}</span>` : '';
+    return `<a class="${cls}" href="${p.url}">${num}<span class="post-side-title">${escapeHtml(p.data.title)}</span></a>`;
+  };
+
   const groups = categories.map(cat => {
     const inCat = posts.filter(p => p.category === cat.dir);
     if (inCat.length === 0) return '';
     const isCurrent = inCat.some(p => p.slug === currentSlug);
-    const items = inCat.map(p =>
-      `<a class="post-side-item${p.slug === currentSlug ? ' is-current' : ''}" href="${p.url}">${escapeHtml(p.data.title)}</a>`
-    ).join('');
+
+    // Preserve first-seen order across standalone posts and collapsible series trees
+    const emittedSeries = new Set();
+    const parts = [];
+    for (const p of inCat) {
+      if (!p.data.series) {
+        parts.push(renderLink(p, null));
+      } else if (!emittedSeries.has(p.data.series)) {
+        emittedSeries.add(p.data.series);
+        const inSeries = inCat.filter(s => s.data.series === p.data.series);
+        const seriesCurrent = !currentSlug || inSeries.some(s => s.slug === currentSlug);
+        parts.push(
+          `<div class="post-side-series${seriesCurrent ? ' is-open' : ''}">`
+          + `<button type="button" class="post-side-series-head" aria-expanded="${seriesCurrent}">`
+          + `<span class="post-side-caret">&#9656;</span>`
+          + `<span class="post-side-series-name">${escapeHtml(p.data.series)}</span>`
+          + `<span class="post-side-count">${inSeries.length}</span></button>`
+          + `<div class="post-side-series-items">${inSeries.map((s, idx) => renderLink(s, idx + 1)).join('')}</div>`
+          + `</div>`
+        );
+      }
+    }
+
     return `<div class="post-side-group${isCurrent ? ' is-open' : ''}">`
       + `<button type="button" class="post-side-cat" aria-expanded="${isCurrent}">`
       + `<span class="post-side-caret">&#9656;</span>`
       + `<span class="post-side-name">${escapeHtml(cat.name)}</span>`
       + `<span class="post-side-count">${inCat.length}</span></button>`
-      + `<div class="post-side-list">${items}</div></div>`;
+      + `<div class="post-side-list">${parts.join('')}</div></div>`;
   }).join('');
   return `<div class="post-side-label">BROWSE</div>${groups}`;
 }
 
 function pagerHtml(post, posts) {
-  const siblings = posts.filter(p => p.category === post.category);
+  const siblings = post.data.series
+    ? posts.filter(p => p.category === post.category && p.data.series === post.data.series)
+    : posts.filter(p => p.category === post.category && !p.data.series);
   const i = siblings.findIndex(p => p.slug === post.slug);
   const prev = siblings[i - 1];
   const next = siblings[i + 1];
@@ -65,12 +93,15 @@ function pagerHtml(post, posts) {
 
 export async function renderPostPage(post, ctx) {
   const tpl = await template('post');
+  const crumbTrail = post.data.series
+    ? `${escapeHtml(post.categoryName)} / ${escapeHtml(post.data.series.toUpperCase())}`
+    : escapeHtml(post.categoryName);
   return fill(tpl, {
     title: escapeHtml(post.data.title),
     summary: escapeHtml(post.data.summary),
     url: post.url,
     ogImage: post.data.cover ? `${SITE}/${post.data.cover}` : DEFAULT_OG,
-    categoryName: escapeHtml(post.categoryName),
+    categoryName: crumbTrail,
     metaLine: metaLine(post),
     tags: post.data.tags.map(t => `<span class="post-tag">${escapeHtml(t)}</span>`).join(''),
     cover: post.data.cover
@@ -92,6 +123,7 @@ export function renderIndexJs(posts, categories) {
     summary: p.data.summary,
     category: p.category,
     categoryName: p.categoryName,
+    series: p.data.series ?? null,
     date: p.data.date,
     updated: p.data.updated ?? null,
     tags: p.data.tags,
@@ -113,12 +145,20 @@ export function renderIndexJs(posts, categories) {
 export async function renderListingPage(posts, categories, ctx) {
   const tpl = await template('listing');
   const groups = categories.filter(c => c.count > 0).map(cat => {
-    const items = posts.filter(p => p.category === cat.dir).map(p =>
-      `<a class="post-card" href="${p.url}">`
-      + `<h3 class="post-card-title">${escapeHtml(p.data.title)}</h3>`
-      + `<div class="post-card-meta">${p.data.date} · ${p.readingTime} MIN</div>`
-      + `<p class="post-card-summary">${escapeHtml(p.data.summary)}</p></a>`
-    ).join('');
+    const inCat = posts.filter(p => p.category === cat.dir);
+    const items = inCat.map(p => {
+      let seriesBadge = '';
+      if (p.data.series) {
+        const siblings = inCat.filter(s => s.data.series === p.data.series);
+        const idx = siblings.findIndex(s => s.slug === p.slug) + 1;
+        seriesBadge = `<div class="post-card-series">${escapeHtml(p.data.series)} · ${idx}/${siblings.length}</div>`;
+      }
+      return `<a class="post-card" href="${p.url}">`
+        + seriesBadge
+        + `<h3 class="post-card-title">${escapeHtml(p.data.title)}</h3>`
+        + `<div class="post-card-meta">${p.data.date} · ${p.readingTime} MIN</div>`
+        + `<p class="post-card-summary">${escapeHtml(p.data.summary)}</p></a>`;
+    }).join('');
     return `<section class="post-group"><h2 class="post-group-head">`
       + `${escapeHtml(cat.name)} <span class="post-group-count">${cat.count}</span></h2>`
       + `<div class="post-group-items">${items}</div></section>`;

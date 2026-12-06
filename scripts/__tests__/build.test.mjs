@@ -98,3 +98,12 @@ test('posts are ordered newest first in the index', async () => {
   const idx = await readFile(join(dir, 'posts-index.js'), 'utf8');
   assert.ok(idx.indexOf('"new"') < idx.indexOf('"old"'));
 });
+
+test('same-date posts honour ascending front-matter order for multi-part series', async () => {
+  const dir = await scaffold({
+    'posts/ai-engineering/part-2.md': post('order: 2\n'),
+    'posts/ai-engineering/part-1.md': post('order: 1\n'),
+  });
+  const { posts } = await collectPosts(dir);
+  assert.deepEqual(posts.map(p => p.slug), ['part-1', 'part-2']);
+});

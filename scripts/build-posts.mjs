@@ -80,7 +80,11 @@ export async function collectPosts(rootDir) {
     posts.push(post);
   }
 
-  posts.sort((a, b) => String(b.data.date).localeCompare(String(a.data.date)));
+  posts.sort((a, b) => {
+    const byDate = String(b.data.date).localeCompare(String(a.data.date));
+    if (byDate !== 0) return byDate;
+    return (a.data.order ?? Infinity) - (b.data.order ?? Infinity);
+  });
   for (const cat of categories) cat.count = posts.filter(p => p.category === cat.dir).length;
 
   return { posts, categories, errors, warnings };
