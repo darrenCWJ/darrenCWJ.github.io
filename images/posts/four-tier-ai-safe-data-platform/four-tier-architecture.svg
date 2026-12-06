@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490">
+  <defs>
+    <pattern id="grid1" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#dbe6ff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+    <marker id="mGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbc00"/>
+    </marker>
+    <marker id="mBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b9bff"/>
+    </marker>
+    <marker id="mPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c79bff"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="490" rx="8" fill="#070f20"/>
+  <rect width="960" height="490" rx="8" fill="url(#grid1)"/>
+
+  <!-- Title bar -->
+  <text x="32" y="38" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="700" letter-spacing="2" fill="#fbbc00">FIG 1 // 4-TIER TOPOLOGY: DEV → STG → PROD → PRE-PROD</text>
+  <line x1="32" y1="52" x2="928" y2="52" stroke="#dbe6ff" stroke-opacity="0.1"/>
+
+  <!-- Left zone: Self-Service AI Sandbox -->
+  <rect x="32" y="72" width="218" height="390" rx="8" fill="#fbbc00" fill-opacity="0.04" stroke="#fbbc00" stroke-opacity="0.5" stroke-dasharray="6 4"/>
+  <text x="46" y="96" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#fbbc00">SELF-SERVICE AI SANDBOX</text>
+
+  <!-- Middle zone: CI/CD Governed Core -->
+  <rect x="278" y="72" width="424" height="390" rx="8" fill="#ff5625" fill-opacity="0.03" stroke="#ff5625" stroke-opacity="0.38"/>
+  <text x="294" y="96" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#ff7a5c">CI/CD GOVERNED CORE (ZERO AI ACCESS)</text>
+
+  <!-- Right zone: Downstream Locked ML Enclave -->
+  <rect x="720" y="72" width="208" height="390" rx="8" fill="#c79bff" fill-opacity="0.04" stroke="#c79bff" stroke-opacity="0.45"/>
+  <text x="734" y="96" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#c79bff">DOWNSTREAM ML ENCLAVE</text>
+
+  <!-- DEV card -->
+  <rect x="44" y="114" width="194" height="332" rx="6" fill="#111c33" stroke="#fbbc00" stroke-opacity="0.45"/>
+  <rect x="44" y="114" width="194" height="34" rx="6" fill="#fbbc00" fill-opacity="0.14"/>
+  <text x="58" y="136" font-family="'Space Grotesk', Inter, sans-serif" font-size="14" font-weight="700" fill="#fbbc00">01 · DEV</text>
+
+  <text x="58" y="168" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">DATA SOURCE</text>
+  <text x="58" y="185" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#e9f0ff">100% Synthetic Mock</text>
+  <text x="58" y="201" font-family="Inter, sans-serif" font-size="11" fill="#9ab0d4">Data dictionary + optional</text>
+  <text x="58" y="215" font-family="Inter, sans-serif" font-size="11" fill="#9ab0d4">stats &amp; edge-case registry</text>
+
+  <line x1="58" y1="230" x2="224" y2="230" stroke="#dbe6ff" stroke-opacity="0.09"/>
+  <text x="58" y="248" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">SELF-SERVICE WORKFLOW</text>
+  <text x="58" y="265" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Broad team + AI agents</text>
+  <text x="58" y="282" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Create &amp; inspect DAGs</text>
+  <text x="58" y="299" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• EDA SQL &amp; BI-as-Code</text>
+  <text x="58" y="316" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• AI opens tested Git PR</text>
+
+  <line x1="58" y1="332" x2="224" y2="332" stroke="#dbe6ff" stroke-opacity="0.09"/>
+  <text x="58" y="350" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">OUTBOUND PUSH</text>
+  <text x="58" y="367" font-family="Inter, sans-serif" font-size="11.5" fill="#fbbc00">Code &amp; YAML only →</text>
+
+  <rect x="58" y="396" width="166" height="30" rx="4" fill="#7ee0a0" fill-opacity="0.14" stroke="#7ee0a0" stroke-opacity="0.45"/>
+  <text x="141" y="415" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#7ee0a0" text-anchor="middle">AI ACCESS: ENABLED</text>
+
+  <!-- Arrow DEV -> STG -->
+  <line x1="238" y1="274" x2="286" y2="274" stroke="#fbbc00" stroke-width="2" marker-end="url(#mGold)"/>
+  <rect x="238" y="244" width="52" height="20" rx="3" fill="#070f20" stroke="#fbbc00" stroke-opacity="0.55"/>
+  <text x="264" y="257" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8" font-weight="700" fill="#fbbc00" text-anchor="middle">GIT PR</text>
+
+  <!-- STG card -->
+  <rect x="292" y="114" width="192" height="332" rx="6" fill="#111c33" stroke="#5b9bff" stroke-opacity="0.45"/>
+  <rect x="292" y="114" width="192" height="34" rx="6" fill="#5b9bff" fill-opacity="0.14"/>
+  <text x="306" y="136" font-family="'Space Grotesk', Inter, sans-serif" font-size="14" font-weight="700" fill="#5b9bff">02 · STAGING</text>
+
+  <text x="306" y="168" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">PRIMARY PURPOSE</text>
+  <text x="306" y="185" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#e9f0ff">Real Connection Tests</text>
+  <text x="306" y="201" font-family="Inter, sans-serif" font-size="11" fill="#9ab0d4">Non-prod endpoints +</text>
+  <text x="306" y="215" font-family="Inter, sans-serif" font-size="11" fill="#9ab0d4">real network &amp; IAM paths</text>
+
+  <line x1="306" y1="230" x2="470" y2="230" stroke="#dbe6ff" stroke-opacity="0.09"/>
+  <text x="306" y="248" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">WHAT IT VERIFIES</text>
+  <text x="306" y="265" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• PrivateLink / TLS / DNS</text>
+  <text x="306" y="282" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• OIDC / Vault / RBAC</text>
+  <text x="306" y="299" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• JDBC / REST / Kafka</text>
+  <text x="306" y="316" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• DAG retries &amp; contracts</text>
+
+  <line x1="306" y1="332" x2="470" y2="332" stroke="#dbe6ff" stroke-opacity="0.09"/>
+  <text x="306" y="350" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">DEPLOYMENT</text>
+  <text x="306" y="367" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">CI/CD OIDC principal</text>
+
+  <rect x="306" y="396" width="164" height="30" rx="4" fill="#ff5625" fill-opacity="0.1" stroke="#ff5625" stroke-opacity="0.4"/>
+  <text x="388" y="415" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#ff7a5c" text-anchor="middle">AI ACCESS: BLOCKED</text>
+
+  <!-- Arrow STG -> PROD -->
+  <line x1="484" y1="274" x2="500" y2="274" stroke="#5b9bff" stroke-width="2" marker-end="url(#mBlue)"/>
+
+  <!-- PROD card -->
+  <rect x="506" y="114" width="184" height="332" rx="6" fill="#111c33" stroke="#ff5625" stroke-opacity="0.5"/>
+  <rect x="506" y="114" width="184" height="34" rx="6" fill="#ff5625" fill-opacity="0.16"/>
+  <text x="520" y="136" font-family="'Space Grotesk', Inter, sans-serif" font-size="14" font-weight="700" fill="#ff7a5c">03 · PROD</text>
+
+  <text x="520" y="168" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">DATA SOURCE</text>
+  <text x="520" y="185" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#e9f0ff">Live Restricted Data</text>
+  <text x="520" y="201" font-family="Inter, sans-serif" font-size="11" fill="#9ab0d4">Governed PII, finance</text>
+  <text x="520" y="215" font-family="Inter, sans-serif" font-size="11" fill="#9ab0d4">&amp; operational truth</text>
+
+  <line x1="520" y1="230" x2="676" y2="230" stroke="#dbe6ff" stroke-opacity="0.09"/>
+  <text x="520" y="248" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">GUARANTEES</text>
+  <text x="520" y="265" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Approval-gated CI/CD</text>
+  <text x="520" y="282" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Atomic swap + rollback</text>
+  <text x="520" y="299" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Live BI &amp; SLAs</text>
+  <text x="520" y="316" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Zero standing humans</text>
+
+  <line x1="520" y1="332" x2="676" y2="332" stroke="#dbe6ff" stroke-opacity="0.09"/>
+  <text x="520" y="350" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">CONTROLLED EXPORTS</text>
+  <text x="520" y="367" font-family="Inter, sans-serif" font-size="11" fill="#c79bff">→ Scrubbed slice (Pre-Prod)</text>
+  <text x="520" y="383" font-family="Inter, sans-serif" font-size="11" fill="#5b9bff">→ Stats/DDL only (Dev)</text>
+
+  <rect x="520" y="396" width="156" height="30" rx="4" fill="#ff5625" fill-opacity="0.18" stroke="#ff5625" stroke-opacity="0.6"/>
+  <text x="598" y="415" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#ff7a5c" text-anchor="middle">LOCKED · NO AI</text>
+
+  <!-- Arrow PROD -> PRE-PROD -->
+  <line x1="690" y1="274" x2="726" y2="274" stroke="#c79bff" stroke-width="2" marker-end="url(#mPurple)"/>
+  <rect x="687" y="244" width="46" height="20" rx="3" fill="#070f20" stroke="#c79bff" stroke-opacity="0.6"/>
+  <text x="710" y="257" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="7.5" font-weight="700" fill="#c79bff" text-anchor="middle">SLICE</text>
+
+  <!-- PRE-PROD card (after Prod!) -->
+  <rect x="732" y="114" width="184" height="332" rx="6" fill="#111c33" stroke="#c79bff" stroke-opacity="0.5"/>
+  <rect x="732" y="114" width="184" height="34" rx="6" fill="#c79bff" fill-opacity="0.15"/>
+  <text x="746" y="136" font-family="'Space Grotesk', Inter, sans-serif" font-size="14" font-weight="700" fill="#c79bff">04 · PRE-PROD</text>
+
+  <text x="746" y="168" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">CREATED AFTER PROD</text>
+  <text x="746" y="185" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#e9f0ff">Sanitized Prod Subset</text>
+  <text x="746" y="201" font-family="Inter, sans-serif" font-size="11" fill="#9ab0d4">Stratified slice; PII &amp;</text>
+  <text x="746" y="215" font-family="Inter, sans-serif" font-size="11" fill="#9ab0d4">trade secrets scrubbed</text>
+
+  <line x1="746" y1="230" x2="902" y2="230" stroke="#dbe6ff" stroke-opacity="0.09"/>
+  <text x="746" y="248" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">MODEL SECURITY</text>
+  <text x="746" y="265" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Air-gapped ML VPC</text>
+  <text x="746" y="282" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• No raw data download</text>
+  <text x="746" y="299" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Memorization / DP eval</text>
+  <text x="746" y="316" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Signed registry artifact</text>
+
+  <line x1="746" y1="332" x2="902" y2="332" stroke="#dbe6ff" stroke-opacity="0.09"/>
+  <text x="746" y="350" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="1" fill="#6a7a98">OUTPUT</text>
+  <text x="746" y="367" font-family="Inter, sans-serif" font-size="11.5" fill="#7ee0a0">Audited model → Prod</text>
+
+  <rect x="746" y="396" width="156" height="30" rx="4" fill="#c79bff" fill-opacity="0.16" stroke="#c79bff" stroke-opacity="0.55"/>
+  <text x="824" y="415" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="#c79bff" text-anchor="middle">LOCKED ML TRAINING</text>
+</svg>

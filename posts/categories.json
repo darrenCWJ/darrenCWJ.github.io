@@ -1,5 +1,7 @@
 [
   { "dir": "ai-engineering", "name": "AI ENGINEERING", "blurb": "Models, evals, agents." },
-  { "dir": "data-platform",  "name": "DATA PLATFORM",  "blurb": "Pipelines and warehouses." },
-  { "dir": "automation",     "name": "AUTOMATION",     "blurb": "Things that run themselves." }
+  { "dir": "data-platform",  "name": "DATA PLATFORM",  "blurb": "Pipelines, warehouses and governance." },
+  { "dir": "automation",     "name": "AUTOMATION",     "blurb": "Things that run themselves." },
+  { "dir": "system-design",  "name": "SYSTEM DESIGN",  "blurb": "Architecture blueprints and trade-offs." },
+  { "dir": "research-labs",  "name": "RESEARCH & LABS","blurb": "Quant, robotics and exploratory research." }
 ]

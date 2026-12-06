@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070f20"/>
+      <stop offset="55%" stop-color="#0c1730"/>
+      <stop offset="100%" stop-color="#101c38"/>
+    </linearGradient>
+    <radialGradient id="gBlue" cx="50%" cy="55%" r="42%">
+      <stop offset="0%" stop-color="#5b9bff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#5b9bff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots2" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#5b9bff" fill-opacity="0.09"/>
+    </pattern>
+    <marker id="arr2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7ee0a0"/>
+    </marker>
+    <marker id="arr2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b9bff"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="320" fill="url(#bg2)"/>
+  <rect width="960" height="320" fill="url(#dots2)"/>
+  <rect width="960" height="320" fill="url(#gBlue)"/>
+
+  <text x="44" y="46" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="700" letter-spacing="2.4" fill="#5b9bff">PART 02 // MOCK DATA, STAGING TESTS &amp; CI/CD</text>
+  <text x="916" y="46" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" letter-spacing="1.4" fill="#fbbc00" text-anchor="end">DATABRICKS · SNOWFLAKE · OIDC</text>
+  <line x1="44" y1="60" x2="916" y2="60" stroke="#dbe6ff" stroke-opacity="0.1"/>
+
+  <!-- Card 1: Dictionary-First Mock Data -->
+  <rect x="44" y="90" width="264" height="186" rx="8" fill="#111c33" stroke="#7ee0a0" stroke-opacity="0.45"/>
+  <rect x="44" y="90" width="264" height="5" rx="2" fill="#7ee0a0"/>
+  <text x="64" y="122" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" letter-spacing="1.5" fill="#7ee0a0">01 // SYNTHETIC DEV</text>
+  <text x="64" y="150" font-family="'Space Grotesk', Inter, sans-serif" font-size="18" font-weight="700" fill="#f2f6ff">Data Dictionary-First</text>
+  <text x="64" y="176" font-family="Inter, sans-serif" font-size="12" fill="#9ab0d4">AI compiles generator code</text>
+  <text x="64" y="194" font-family="Inter, sans-serif" font-size="12" fill="#9ab0d4">+ optional k-anon stats overlay</text>
+  <rect x="64" y="220" width="224" height="34" rx="4" fill="#0a1326" stroke="#7ee0a0" stroke-opacity="0.35"/>
+  <text x="176" y="241" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#7ee0a0" text-anchor="middle">ZERO PROD ACCESS ON DAY 1</text>
+
+  <line x1="308" y1="183" x2="340" y2="183" stroke="#7ee0a0" stroke-width="2" marker-end="url(#arr2a)"/>
+
+  <!-- Card 2: Staging Connection Tests -->
+  <rect x="348" y="90" width="264" height="186" rx="8" fill="#111c33" stroke="#5b9bff" stroke-opacity="0.5"/>
+  <rect x="348" y="90" width="264" height="5" rx="2" fill="#5b9bff"/>
+  <text x="368" y="122" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" letter-spacing="1.5" fill="#5b9bff">02 // STAGING GATES</text>
+  <text x="368" y="150" font-family="'Space Grotesk', Inter, sans-serif" font-size="18" font-weight="700" fill="#f2f6ff">Real Connection Tests</text>
+  <text x="368" y="176" font-family="Inter, sans-serif" font-size="12" fill="#9ab0d4">PrivateLink, TLS, OAuth Vault,</text>
+  <text x="368" y="194" font-family="Inter, sans-serif" font-size="12" fill="#9ab0d4">negative RBAC &amp; DAG retries</text>
+  <rect x="368" y="220" width="224" height="34" rx="4" fill="#0a1326" stroke="#5b9bff" stroke-opacity="0.35"/>
+  <text x="480" y="241" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#5b9bff" text-anchor="middle">ASSERT PROD DENIED</text>
+
+  <line x1="612" y1="183" x2="644" y2="183" stroke="#5b9bff" stroke-width="2" marker-end="url(#arr2b)"/>
+
+  <!-- Card 3: OIDC CI/CD Lanes -->
+  <rect x="652" y="90" width="264" height="186" rx="8" fill="#111c33" stroke="#fbbc00" stroke-opacity="0.45"/>
+  <rect x="652" y="90" width="264" height="5" rx="2" fill="#fbbc00"/>
+  <text x="672" y="122" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" letter-spacing="1.5" fill="#fbbc00">03 // ZERO-KEY CI/CD</text>
+  <text x="672" y="150" font-family="'Space Grotesk', Inter, sans-serif" font-size="18" font-weight="700" fill="#f2f6ff">Separate Code &amp; Data</text>
+  <text x="672" y="176" font-family="Inter, sans-serif" font-size="12" fill="#9ab0d4">Short-lived OIDC bundles forward;</text>
+  <text x="672" y="194" font-family="Inter, sans-serif" font-size="12" fill="#9ab0d4">sanitized exports one-way only</text>
+  <rect x="672" y="220" width="224" height="34" rx="4" fill="#0a1326" stroke="#fbbc00" stroke-opacity="0.35"/>
+  <text x="784" y="241" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#fbbc00" text-anchor="middle">SLIM CI · APPROVAL GATES</text>
+</svg>

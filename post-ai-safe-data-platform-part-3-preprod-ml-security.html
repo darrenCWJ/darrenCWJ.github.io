@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Locked Pre-Prod ML &amp; Platform Guardrails | Darren Chua</title>
+<meta name="description" content="How to build a locked Pre-Prod ML enclave downstream of Prod—scrubbing PII and business secrets with HMAC-SHA256, preventing model memorization, enforcing dbt contracts, and compounding platform guardrails."/>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="canonical" href="https://darrencwj.github.io/post-ai-safe-data-platform-part-3-preprod-ml-security.html"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://darrencwj.github.io/post-ai-safe-data-platform-part-3-preprod-ml-security.html"/>
+<meta property="og:title" content="Locked Pre-Prod ML &amp; Platform Guardrails"/>
+<meta property="og:description" content="How to build a locked Pre-Prod ML enclave downstream of Prod—scrubbing PII and business secrets with HMAC-SHA256, preventing model memorization, enforcing dbt contracts, and compounding platform guardrails."/>
+<meta property="og:image" content="https://darrencwj.github.io/images/posts/four-tier-ai-safe-data-platform/cover-part-3.svg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Locked Pre-Prod ML &amp; Platform Guardrails"/>
+<meta name="twitter:description" content="How to build a locked Pre-Prod ML enclave downstream of Prod—scrubbing PII and business secrets with HMAC-SHA256, preventing model memorization, enforcing dbt contracts, and compounding platform guardrails."/>
+<meta name="twitter:image" content="https://darrencwj.github.io/images/posts/four-tier-ai-safe-data-platform/cover-part-3.svg"/>
+<link rel="stylesheet" href="tailwind.css"/>
+<style id="theme-vars">:root { --c-background: 7 18 42; --c-surface: 7 18 42; --c-surface-dim: 7 18 42; --c-surface-bright: 47 57 82; --c-surface-container-lowest: 3 13 37; --c-surface-container-low: 16 27 51; --c-surface-container: 21 31 55; --c-surface-container-high: 31 41 66; --c-surface-container-highest: 42 52 78; --c-on-surface: 217 226 255; --c-on-surface-variant: 212 197 171; --c-outline: 156 143 120; --c-outline-variant: 80 69 50; --c-primary: 255 226 171; --c-on-primary: 64 45 0; --c-primary-container: 255 191 0; --c-on-primary-container: 109 80 0; --c-primary-fixed-dim: 251 188 0; --c-secondary-container: 255 86 37; --c-on-secondary-container: 84 17 0; --c-tertiary: 219 230 255; --c-on-tertiary: 35 49 72; --c-on-background: 217 226 255; --c-surface-variant: 42 52 78; --c-surface-tint: 251 188 0; }</style>
+<link rel="stylesheet" href="posts.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<nav class="post-nav">
+  <a class="post-nav-brand" href="index.html">DARREN.CWJ</a>
+  <div class="post-nav-links">
+    <a href="index.html#projects">Works</a>
+    <a href="index.html#timeline">Experience</a>
+    <a href="index.html#certs">Certs</a>
+    <a href="posts.html" class="is-current">Posts</a>
+    <a href="index.html#contact">Connect</a>
+  </div>
+</nav>
+
+<div class="post-shell">
+  <aside class="post-sidebar" id="post-sidebar"><div class="post-side-label">BROWSE</div><div class="post-side-group"><button type="button" class="post-side-cat" aria-expanded="false"><span class="post-side-caret">&#9656;</span><span class="post-side-name">AI ENGINEERING</span><span class="post-side-count">1</span></button><div class="post-side-list"><a class="post-side-item" href="post-cantonese-stt-benchmark.html"><span class="post-side-title">Benchmarking Cantonese STT across five providers</span></a></div></div><div class="post-side-group is-open"><button type="button" class="post-side-cat" aria-expanded="true"><span class="post-side-caret">&#9656;</span><span class="post-side-name">DATA PLATFORM</span><span class="post-side-count">3</span></button><div class="post-side-list"><div class="post-side-series is-open"><button type="button" class="post-side-series-head" aria-expanded="true"><span class="post-side-caret">&#9656;</span><span class="post-side-series-name">AI-Safe Data Platform</span><span class="post-side-count">3</span></button><div class="post-side-series-items"><a class="post-side-item is-step" href="post-ai-safe-data-platform-part-1-architecture.html"><span class="post-side-step">1</span><span class="post-side-title">4-Tier Architecture &amp; Self-Service Dev</span></a><a class="post-side-item is-step" href="post-ai-safe-data-platform-part-2-mock-data-and-cicd.html"><span class="post-side-step">2</span><span class="post-side-title">Mock Dev Data, Staging Tests &amp; OIDC CI/CD</span></a><a class="post-side-item is-step is-current" href="post-ai-safe-data-platform-part-3-preprod-ml-security.html"><span class="post-side-step">3</span><span class="post-side-title">Locked Pre-Prod ML &amp; Platform Guardrails</span></a></div></div></div></div></aside>
+  <button class="post-chev" id="post-chev" type="button" aria-expanded="true"
+          aria-controls="post-sidebar" aria-label="Toggle post navigation">&lsaquo;</button>
+  <div class="post-scrim" id="post-scrim" hidden></div>
+
+  <main class="post-main">
+    <nav class="post-crumb" aria-label="Breadcrumb">
+      <a href="index.html">HOME</a> / <a href="posts.html">POSTS</a> / <span>DATA PLATFORM / AI-SAFE DATA PLATFORM</span>
+    </nav>
+    <h1 class="post-title">Locked Pre-Prod ML &amp; Platform Guardrails</h1>
+    <div class="post-meta">2026-12-07 · 6 MIN READ</div>
+    <div class="post-tags"><span class="post-tag">DATA ENGINEERING</span><span class="post-tag">ML SECURITY</span><span class="post-tag">GOVERNANCE</span><span class="post-tag">ARCHITECTURE</span></div>
+    <img class="post-cover" src="images/posts/four-tier-ai-safe-data-platform/cover-part-3.svg" alt="Locked Pre-Prod ML &amp; Platform Guardrails"/>
+    <article class="post-panel"><div class="markdown-alert markdown-alert-note"><p class="markdown-alert-title"><svg class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p><strong>Series — AI-Safe Data Platform</strong></p>
+<ol>
+<li><a href="post-ai-safe-data-platform-part-1-architecture.html">4-Tier Architecture &amp; Self-Service Dev</a></li>
+<li><a href="post-ai-safe-data-platform-part-2-mock-data-and-cicd.html">Mock Dev Data, Staging Tests &amp; OIDC CI/CD</a></li>
+<li><strong>Locked Pre-Prod ML &amp; Platform Guardrails</strong> <em>(this post)</em></li>
+</ol>
+</div>
+<p>Synthetic Dev data (covered in <a href="post-ai-safe-data-platform-part-2-mock-data-and-cicd.html">Part 2</a>) is ideal for writing SQL, PySpark pipelines, and dashboards—but <strong>training production-grade ML/AI models requires real underlying feature correlations, subtle behavioral signals, and true class distributions</strong> that pure synthetic generators rarely preserve cleanly.</p>
+<p>That is why <strong>Pre-Prod is created after Prod as a downstream, locked ML enclave</strong>: it receives a governed subset of real Prod signal while making it structurally impossible to leak sensitive customer records or proprietary business intelligence.</p>
+<h2 id="layer-1-scrubbing-business-secrets-before-data-enters-pre-prod" tabindex="-1">Layer 1: Scrubbing business secrets before data enters Pre-Prod</h2>
+<p>Leaking PII (names, national IDs, emails) is only half the risk. For most enterprises and agencies, <strong>business-confidential data</strong>—exact contract pricing, vendor margins, VIP client names, internal SLA penalties, or strategic revenue breakdowns—is just as sensitive. The <code>Prod → Pre-Prod</code> push pipeline scrubs <em>both</em> before any row lands in Pre-Prod:</p>
+<ul>
+<li><strong>Stratified subsetting:</strong> Sample a bounded slice (e.g., 10–25% of historical partitions) stratified by target class so rare events (fraud, P1 incidents, churn) keep full training signal while total data footprint and exposure drop dramatically.</li>
+<li><strong>Direct PII &amp; free-text removal:</strong> Drop names, emails, phone numbers, raw addresses, and unstructured comment columns unless explicitly passed through a validated NER redaction pipeline.</li>
+<li><strong>Business-secret obfuscation:</strong> Drop strategic client identifiers and exact commercial terms; transform sensitive monetary or volume columns into <strong>normalized z-scores, log-ratios, or coarse bands</strong> so models still learn predictive slopes without ever seeing raw revenue or pricing tables.</li>
+<li><strong>Keyed HMAC-SHA256 pseudonymization:</strong> Replace join keys (<code>customer_id</code>, <code>vendor_id</code>) with true keyed <strong>HMAC-SHA256</strong> tokens using a <strong>Pre-Prod-only rotating KMS key</strong>—preserving joinability across Pre-Prod tables while blocking reverse lookup back to Prod. Following <strong>NIST SP 800-188</strong> (<em>De-Identifying Government Datasets</em>), treat pseudonymization as a baseline layer rather than full anonymity: deterministic tokens still preserve frequency patterns unless combined with generalization and formal privacy controls during training.</li>
+</ul>
+<div class="code-tabs" data-tab-group="platform">
+<div class="code-tabs-bar" role="tablist" aria-label="Platform">
+  <button type="button" class="code-tab is-active" role="tab" aria-selected="true" data-tab="databricks">DATABRICKS</button>
+  <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="snowflake">SNOWFLAKE</button>
+</div>
+<div class="code-tab-panel is-active" role="tabpanel" data-tab-panel="databricks">
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-python"><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># jobs/prod_to_preprod_scrub.py — Databricks PySpark (DBR 19+ native hmac)</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">from</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> pyspark.sql </span><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> DataFrame, functions </span><span style="color:#F97583;--shiki-dark:#F97583">as</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> F</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">def</span><span style="color:#B392F0;--shiki-dark:#B392F0"> push_sanitized_subset_to_preprod</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    prod_df: DataFrame,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    preprod_hmac_key: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">bytes</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,   </span><span style="color:#6A737D;--shiki-dark:#6A737D"># isolated KMS secret; never accessible from Pre-Prod users</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    sample_fractions: dict[</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">str</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">float</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">) -> DataFrame:</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    # 1. Stratified sample: keep 100% of rare P1 cases, 15% of routine cases</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    sampled </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> prod_df.stat.sampleBy(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"severity_tier"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">fractions</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">sample_fractions, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">seed</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">2026</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    # 2. Drop direct PII and business-confidential fields</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    scrubbed </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> sampled.drop(</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">        "customer_name"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"email"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"phone"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"raw_notes"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">        "exact_contract_value"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"vendor_margin_pct"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    # 3. Preserve ML signal via keyed HMAC-SHA256 pseudonymization + band generalization</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    return</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        scrubbed</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        .withColumn(</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">            "entity_token"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">            F.hex(F.hmac(F.lit(preprod_hmac_key), F.col(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"account_id"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">).cast(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"binary"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">), </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"SHA-256"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)),</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        )</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        .withColumn(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"deal_size_band"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">            F.when(F.col(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"deal_amount"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">) </span><span style="color:#F97583;--shiki-dark:#F97583">&#x3C;</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 10_000</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"S"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">             .when(F.col(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"deal_amount"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">) </span><span style="color:#F97583;--shiki-dark:#F97583">&#x3C;</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 100_000</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"M"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">             .otherwise(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"L"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">))</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        .withColumn(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"event_hour"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, F.date_trunc(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"hour"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, F.col(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"opened_at"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)))</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        .drop(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"account_id"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"deal_amount"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"opened_at"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    )</span></span></code></pre>
+</div>
+<div class="code-tab-panel" role="tabpanel" data-tab-panel="snowflake" hidden>
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-sql"><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">-- jobs/prod_to_preprod_scrub.sql — runs strictly inside Prod role via Snowflake SQL</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">-- 1. Session-scoped Python UDF for true keyed HMAC-SHA256 (Snowflake SQL lacks native HMAC)</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">CREATE</span><span style="color:#F97583;--shiki-dark:#F97583"> OR</span><span style="color:#F97583;--shiki-dark:#F97583"> REPLACE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> TEMPORARY </span><span style="color:#F97583;--shiki-dark:#F97583">FUNCTION</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> hmac_sha256(secret_key </span><span style="color:#F97583;--shiki-dark:#F97583">VARCHAR</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, val </span><span style="color:#F97583;--shiki-dark:#F97583">VARCHAR</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">  RETURNS</span><span style="color:#F97583;--shiki-dark:#F97583"> VARCHAR</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">  LANGUAGE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> PYTHON</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  RUNTIME_VERSION </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> '3.12'</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  HANDLER </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> 'run'</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">AS</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">$$</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">import hashlib, hmac</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">def run(secret_key, val):</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    if</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> secret_key </span><span style="color:#F97583;--shiki-dark:#F97583">is</span><span style="color:#F97583;--shiki-dark:#F97583"> None</span><span style="color:#F97583;--shiki-dark:#F97583"> or</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> val </span><span style="color:#F97583;--shiki-dark:#F97583">is</span><span style="color:#F97583;--shiki-dark:#F97583"> None</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        return</span><span style="color:#F97583;--shiki-dark:#F97583"> None</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    return</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> hmac</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">new</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">secret_key</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">encode</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"utf-8"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">), </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">val</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">encode</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"utf-8"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">), </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">hashlib</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">sha256</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">).hexdigest()</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">$$;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">-- 2. Stratified sample + allowlisted columns only (PII &#x26; commercial secrets omitted)</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">CREATE OR REPLACE</span><span style="color:#F97583;--shiki-dark:#F97583"> TABLE</span><span style="color:#B392F0;--shiki-dark:#B392F0"> preprod_db</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">ml</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">incidents</span><span style="color:#F97583;--shiki-dark:#F97583"> AS</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">WITH</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> stratified </span><span style="color:#F97583;--shiki-dark:#F97583">AS</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    SELECT</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        incident_id,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        account_id,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        agency_code,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        severity_tier,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        deal_amount,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        opened_at,</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">        ROW_NUMBER</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">() </span><span style="color:#F97583;--shiki-dark:#F97583">OVER</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> (</span><span style="color:#F97583;--shiki-dark:#F97583">PARTITION</span><span style="color:#F97583;--shiki-dark:#F97583"> BY</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> severity_tier </span><span style="color:#F97583;--shiki-dark:#F97583">ORDER BY</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> RANDOM(</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">2026</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)) </span><span style="color:#F97583;--shiki-dark:#F97583">AS</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> rn,</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">        COUNT</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(</span><span style="color:#F97583;--shiki-dark:#F97583">*</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)     </span><span style="color:#F97583;--shiki-dark:#F97583">OVER</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> (</span><span style="color:#F97583;--shiki-dark:#F97583">PARTITION</span><span style="color:#F97583;--shiki-dark:#F97583"> BY</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> severity_tier)                       </span><span style="color:#F97583;--shiki-dark:#F97583">AS</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> tier_total</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    FROM</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> prod_db</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">silver</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.incidents</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">SELECT</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    incident_id,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    agency_code,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    severity_tier,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    hmac_sha256($preprod_hmac_key, account_id) </span><span style="color:#F97583;--shiki-dark:#F97583">AS</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> entity_token,</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    CASE</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        WHEN</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> deal_amount </span><span style="color:#F97583;--shiki-dark:#F97583">&#x3C;</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 10000</span><span style="color:#F97583;--shiki-dark:#F97583">  THEN</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> 'S'</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        WHEN</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> deal_amount </span><span style="color:#F97583;--shiki-dark:#F97583">&#x3C;</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 100000</span><span style="color:#F97583;--shiki-dark:#F97583"> THEN</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> 'M'</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        ELSE</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> 'L'</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    END</span><span style="color:#F97583;--shiki-dark:#F97583"> AS</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> deal_size_band,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    DATE_TRUNC(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">'HOUR'</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, opened_at) </span><span style="color:#F97583;--shiki-dark:#F97583">AS</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> event_hour</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">FROM</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> stratified</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">WHERE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> (severity_tier </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> 'P1'</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)                             </span><span style="color:#6A737D;--shiki-dark:#6A737D">-- keep 100% of rare P1 cases</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">   OR</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> (severity_tier </span><span style="color:#F97583;--shiki-dark:#F97583">!=</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> 'P1'</span><span style="color:#F97583;--shiki-dark:#F97583"> AND</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> rn </span><span style="color:#F97583;--shiki-dark:#F97583">&#x3C;=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> tier_total </span><span style="color:#F97583;--shiki-dark:#F97583">*</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 0</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">.</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">15</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">);</span></span></code></pre>
+</div>
+</div>
+<h2 id="layer-2-locking-the-training-enclave-and-the-trained-models" tabindex="-1">Layer 2: Locking the training enclave and the trained models</h2>
+<p>Even with scrubbed training data, an unlocked ML environment can leak business patterns through data exfiltration or model memorization. Pre-Prod enforces four hard locks:</p>
+<ol>
+<li><strong>Zero-egress, VPC-isolated compute:</strong> Pre-Prod training clusters run inside an air-gapped VPC with private endpoints only. Outbound internet access, external LLM APIs, public S3/Blob presigned URLs, and notebook file downloads are blocked at the network and workspace layers.</li>
+<li><strong>Metrics-only visibility for users:</strong> Data scientists trigger training runs via Git/CI or locked workspace jobs and can inspect <strong>aggregated evaluation metrics</strong> (AUC, F1, calibration curves, feature importance) without IAM rights to bulk-export Pre-Prod Parquet tables or download raw model weights to laptops.</li>
+<li><strong>Anti-memorization &amp; leakage evaluation gates:</strong> Before any model leaves Pre-Prod, automated ML evaluation checks enforce:
+<ul>
+<li>Deduplication of near-identical training records (which strongly drives memorization).</li>
+<li>Regularization and, for high-sensitivity tabular or fine-tuned language models, <strong>Differential Privacy (DP-SGD)</strong> with tracked privacy budgets (ε).</li>
+<li><strong>Canary-extraction and membership-inference tests</strong> to verify the trained weights do not regurgitate rare records or reveal whether a specific entity was in the training set.</li>
+</ul>
+</li>
+<li><strong>Signed registry promotion back to Prod:</strong> Models that clear both accuracy <em>and</em> privacy gates are cryptographically signed in Unity Catalog / MLflow Model Registry with immutable lineage to the Pre-Prod snapshot, then deployed by CI/CD straight into locked Prod serving endpoints.</li>
+</ol>
+<div class="markdown-alert markdown-alert-warning"><p class="markdown-alert-title"><svg class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p><strong>Watch out for indirect leakage through feature stores and logs.</strong> Training logs, MLflow artifacts, and SHAP plots can accidentally print sample rows or rare outlier values. Configure experiment trackers to log only aggregate metrics and block raw dataframe previews in CI/training logs.</p>
+</div>
+<h2 id="workflow-improvements-that-compound-over-time" tabindex="-1">Workflow improvements that compound over time</h2>
+<p>Once all four tiers are running, four lightweight automations turn the platform into a compounding engine for both security and developer velocity:</p>
+<ol>
+<li><strong>Automated profile &amp; subset refresh + schema-drift CI:</strong> Refresh <code>profile.json</code> (for Dev) and the scrubbed Pre-Prod subset on a weekly schedule and after every Prod DDL migration. Add a CI check comparing Dev schemas against the latest Prod <code>INFORMATION_SCHEMA</code> snapshot so AI never writes code against stale columns.</li>
+<li><strong>Enforced YAML data contracts as AI ground truth:</strong> Declaring column types, grain, accepted values, and business definitions directly in <code>dbt</code> <code>schema.yml</code> gives AI agents unambiguous specs—cutting hallucinations dramatically while CI enforces the exact same contract across Dev, Staging, and Prod.</li>
+<li><strong>Turn every Prod incident into a permanent Dev edge case:</strong> Whenever real Prod data triggers an unexpected bug (negative durations, rogue vendor delimiters, broken UTF-8), add a 3-line rule to <code>edge_cases.yaml</code>. Over time, Dev becomes <em>tougher</em> than a normal Prod day, and every AI-assisted PR inherits immunity to past outages.</li>
+<li><strong>Tiered self-service templates (&quot;golden paths&quot;):</strong> Give analysts and engineers pre-wired Git repo templates (<code>dbt</code> model + contract + Staging connection test stub + CI workflow). Users focus on business logic with AI in Dev; the platform handles security, OIDC auth, connection verification, and safe promotion automatically.</li>
+</ol>
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-yaml"><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># models/gold/fct_incident_sla.yml — machine-readable contract for both AI and CI</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># With contract.enforced: true, every column in SELECT must declare a data_type.</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># Because Snowflake &#x26; Databricks treat unique/primary_key DDL constraints as metadata-only,</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># pair DDL contracts with dbt data_tests to catch duplicates at runtime.</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">version</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">2</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">models</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">fct_incident_sla</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    config</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">      contract</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        enforced</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">true</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    columns</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">incident_id</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        data_type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">string</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        constraints</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">          - </span><span style="color:#85E89D;--shiki-dark:#85E89D">type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">not_null</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">          - </span><span style="color:#85E89D;--shiki-dark:#85E89D">type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">primary_key</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        data_tests</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">          - </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">not_null</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">          - </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">unique</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">agency_code</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        data_type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">string</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">severity_tier</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        data_type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">string</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        constraints</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">          - </span><span style="color:#85E89D;--shiki-dark:#85E89D">type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">not_null</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        data_tests</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">          - </span><span style="color:#85E89D;--shiki-dark:#85E89D">accepted_values</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">              values</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">'P1'</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">'P2'</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">'P3'</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">'P4'</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">resolution_mins</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        data_type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">integer</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">met_sla</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        data_type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">boolean</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        constraints</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">          - </span><span style="color:#85E89D;--shiki-dark:#85E89D">type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">not_null</span></span></code></pre>
+<div class="markdown-alert markdown-alert-tip"><p class="markdown-alert-title"><svg class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p><strong>Roll out one domain first.</strong> Pick 3–5 core tables, one downstream dashboard, and one ML use case. Wire up the <code>Dev</code> mock generator, the <code>Staging</code> connection test suite, OIDC CI/CD to <code>Prod</code>, and the scrubbed <code>Pre-Prod</code> subset for that single slice—prove the speed and security gains, then template it across the rest of the warehouse.</p>
+</div>
+<h2 id="trade-offs-and-what-still-needs-human-judgement" tabindex="-1">Trade-offs and what still needs human judgement</h2>
+<ul>
+<li><strong>Generator &amp; scrubbing maintenance:</strong> Keeping the <code>Prod → Dev</code> profiler and <code>Prod → Pre-Prod</code> scrubbing rules aligned with new upstream tables requires real platform ownership. Scope both to curated silver/gold domains first rather than every raw bronze dump.</li>
+<li><strong>Unstructured text stays hard:</strong> Synthetic Lorem Ipsum in Dev cannot test NLP or regex extraction on messy human text, and heavy redaction in Pre-Prod can strip subtle linguistic cues. Text-heavy models require dedicated NER scrubbing validation and stricter DP/canary audits in Pre-Prod.</li>
+<li><strong>Staging upstream parity:</strong> Staging connection tests are only as reliable as the upstream non-prod endpoints available. Where a third-party vendor provides no sandbox API, pair Staging with contract-verified WireMock / recorded schema fixtures plus strict read-only canary checks in Prod.</li>
+<li><strong>Humans still own business definitions and approval gates:</strong> AI can ship syntactically flawless SQL and pass every automated test while still encoding the wrong definition of &quot;active citizen&quot; or &quot;SLA breach.&quot; Peer review on PRs and explicit human approval before Prod cutover stay essential.</li>
+</ul>
+<p>Strong security does not have to keep data engineers trapped as a manual bottleneck. By isolating Prod, testing real connections in Staging, locking model training inside a scrubbed downstream Pre-Prod enclave, and giving both data engineers and domain users a realistic mock Dev environment where AI can safely build and test pipelines, <strong>security becomes the exact mechanism that multiplies data engineering leverage and scales self-service across the whole organization.</strong></p>
+</article>
+    <nav class="post-pager"><a href="post-ai-safe-data-platform-part-2-mock-data-and-cicd.html">&larr; Mock Dev Data, Staging Tests &amp; OIDC CI/CD</a><span></span></nav>
+  </main>
+
+  <aside class="post-toc" id="post-toc">
+    <div class="post-toc-head">ON THIS PAGE</div>
+    <nav class="post-toc-list"><a class="post-toc-link post-toc-l2" href="#layer-1-scrubbing-business-secrets-before-data-enters-pre-prod">Layer 1: Scrubbing business secrets before data enters Pre-Prod</a><a class="post-toc-link post-toc-l2" href="#layer-2-locking-the-training-enclave-and-the-trained-models">Layer 2: Locking the training enclave and the trained models</a><a class="post-toc-link post-toc-l2" href="#workflow-improvements-that-compound-over-time">Workflow improvements that compound over time</a><a class="post-toc-link post-toc-l2" href="#trade-offs-and-what-still-needs-human-judgement">Trade-offs and what still needs human judgement</a></nav>
+  </aside>
+</div>
+
+<div class="post-sheet-scrim" id="sheet-scrim" hidden></div>
+<button class="post-sheet-bar" id="sheet-bar" type="button" aria-expanded="false" aria-controls="post-sheet">
+  <span class="post-sheet-bar-text">
+    <span class="post-sheet-bar-label">ON THIS PAGE</span>
+    <span class="post-sheet-bar-current" id="sheet-current">Layer 1: Scrubbing business secrets before data enters Pre-Prod</span>
+  </span>
+  <span class="post-sheet-caret">&#9652;</span>
+</button>
+<div class="post-sheet" id="post-sheet" hidden>
+  <div class="post-sheet-grab"></div>
+  <div class="post-sheet-seg" role="tablist">
+    <button type="button" role="tab" id="seg-sections" class="is-on" aria-selected="true">ON THIS PAGE</button>
+    <button type="button" role="tab" id="seg-posts" aria-selected="false">ALL POSTS (4)</button>
+  </div>
+  <div class="post-sheet-filter" id="sheet-filter" hidden>
+    <input type="search" id="sheet-filter-input" placeholder="Filter posts…" aria-label="Filter posts"/>
+  </div>
+  <div class="post-sheet-scroll" id="sheet-scroll"></div>
+</div>
+
+<script src="posts-index.js"></script>
+<script src="posts-nav.js"></script>
+</body>
+</html>

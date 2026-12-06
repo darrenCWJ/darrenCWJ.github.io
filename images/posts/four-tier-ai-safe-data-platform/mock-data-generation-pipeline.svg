@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450">
+  <defs>
+    <pattern id="grid2" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#dbe6ff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b9bff"/>
+    </marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7ee0a0"/>
+    </marker>
+    <marker id="aAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbc00"/>
+    </marker>
+    <marker id="aPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c79bff"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="450" rx="8" fill="#070f20"/>
+  <rect width="960" height="450" rx="8" fill="url(#grid2)"/>
+
+  <text x="32" y="38" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="700" letter-spacing="2" fill="#fbbc00">MOCK DATA PIPELINE // 2-STAGE DICTIONARY-FIRST + STATS OVERLAY</text>
+  <line x1="32" y1="52" x2="928" y2="52" stroke="#dbe6ff" stroke-opacity="0.1"/>
+
+  <!-- STAGE 1 (TOP LEFT): DATA DICTIONARY (ZERO PROD TOUCH) -->
+  <rect x="32" y="72" width="308" height="172" rx="8" fill="#7ee0a0" fill-opacity="0.04" stroke="#7ee0a0" stroke-opacity="0.5"/>
+  <text x="48" y="95" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#7ee0a0">STAGE 1 // DATA DICTIONARY (ZERO PROD TOUCH)</text>
+
+  <rect x="48" y="108" width="276" height="122" rx="6" fill="#111c33" stroke="#7ee0a0" stroke-opacity="0.4"/>
+  <text x="64" y="130" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="#7ee0a0">METADATA SPEC (YAML / CATALOG / CSV)</text>
+  <text x="64" y="150" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Table DDL, types &amp; nullability</text>
+  <text x="64" y="168" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• PK/FK relationships &amp; allowed enums</text>
+  <text x="64" y="186" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Descriptions, PII tags &amp; business rules</text>
+  <text x="64" y="204" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Works before Prod tables even exist</text>
+  <text x="64" y="221" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#9ab0d4">Day-1 self-service · minimal approval friction</text>
+
+  <!-- STAGE 2 (BOTTOM LEFT): OPTIONAL PROD STATS OVERLAY -->
+  <rect x="32" y="262" width="308" height="162" rx="8" fill="#5b9bff" fill-opacity="0.04" stroke="#5b9bff" stroke-opacity="0.45" stroke-dasharray="5 4"/>
+  <text x="48" y="285" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#5b9bff">STAGE 2 // OPTIONAL PROD STATS OVERLAY</text>
+
+  <rect x="48" y="298" width="276" height="112" rx="6" fill="#111c33" stroke="#5b9bff" stroke-opacity="0.4"/>
+  <text x="64" y="320" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="#5b9bff">IN-PROD PROFILER → PRIVACY GATE</text>
+  <text x="64" y="340" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Null %, quantiles &amp; Zipf join skew</text>
+  <text x="64" y="358" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Enum weights (k-anonymity ≥ 20)</text>
+  <text x="64" y="376" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Flags dictionary-vs-Prod DDL drift</text>
+  <text x="64" y="396" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#ff7a5c">ZERO RAW ROWS · PII COLUMNS DROPPED</text>
+
+  <!-- MIDDLE COLUMN: AI CODE COMPILER + EDGE-CASE REGISTRY -->
+  <!-- Arrows from Stage 1 & Stage 2 into Generator Spec / Compiler -->
+  <line x1="340" y1="168" x2="384" y2="168" stroke="#7ee0a0" stroke-width="2" marker-end="url(#aGreen)"/>
+  <line x1="340" y1="344" x2="384" y2="276" stroke="#5b9bff" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#aBlue)"/>
+
+  <rect x="392" y="108" width="224" height="184" rx="6" fill="#111c33" stroke="#fbbc00" stroke-opacity="0.5"/>
+  <rect x="392" y="108" width="224" height="30" rx="6" fill="#fbbc00" fill-opacity="0.14"/>
+  <text x="408" y="127" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#fbbc00">SYNTHESIS CODE COMPILER</text>
+  <text x="408" y="156" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#f2f6ff">AI emits code, not rows</text>
+  <text x="408" y="176" font-family="Inter, sans-serif" font-size="11" fill="#d9e2ff">• Maps descriptions → Faker</text>
+  <text x="408" y="194" font-family="Inter, sans-serif" font-size="11" fill="#d9e2ff">• Orders parent dims first</text>
+  <text x="408" y="212" font-family="Inter, sans-serif" font-size="11" fill="#d9e2ff">• Encodes cross-col rules</text>
+  <text x="408" y="230" font-family="Inter, sans-serif" font-size="11" fill="#d9e2ff">• Applies Zipf weights if set</text>
+  <rect x="408" y="250" width="192" height="28" rx="4" fill="#0a1326" stroke="#fbbc00" stroke-opacity="0.3"/>
+  <text x="504" y="268" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#fbbc00" text-anchor="middle">REVIEWED &amp; SEEDED IN GIT</text>
+
+  <!-- Edge-case registry below compiler -->
+  <rect x="392" y="314" width="224" height="110" rx="6" fill="#111c33" stroke="#c79bff" stroke-opacity="0.45"/>
+  <text x="408" y="336" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="#c79bff">EDGE-CASE REGISTRY (GIT)</text>
+  <text x="408" y="358" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Duplicate event bursts</text>
+  <text x="408" y="376" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Late-arriving facts &amp; nulls</text>
+  <text x="408" y="394" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• SCD2 &amp; timezone quirks</text>
+  <text x="408" y="413" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#9ab0d4">Grows from real Prod incidents</text>
+
+  <!-- Arrows into DEV Zone -->
+  <line x1="616" y1="200" x2="654" y2="200" stroke="#fbbc00" stroke-width="2" marker-end="url(#aAmber)"/>
+  <line x1="616" y1="368" x2="654" y2="262" stroke="#c79bff" stroke-width="1.8" marker-end="url(#aPurple)"/>
+
+  <!-- RIGHT COLUMN: DEV EXECUTION & LAKEHOUSE -->
+  <rect x="662" y="72" width="266" height="352" rx="8" fill="#fbbc00" fill-opacity="0.04" stroke="#fbbc00" stroke-opacity="0.5" stroke-dasharray="6 4"/>
+  <text x="678" y="95" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#fbbc00">DEV ENVIRONMENT (AI-SAFE)</text>
+
+  <rect x="678" y="110" width="234" height="148" rx="6" fill="#111c33" stroke="#fbbc00" stroke-opacity="0.45"/>
+  <text x="694" y="134" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#fbbc00">DETERMINISTIC GENERATOR</text>
+  <text x="694" y="156" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Runs PySpark / DuckDB</text>
+  <text x="694" y="175" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Fixed seed = repeatable CI</text>
+  <text x="694" y="194" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• 10k preset (fast PR loop)</text>
+  <text x="694" y="213" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• 1M+ preset (Dev perf test)</text>
+  <text x="694" y="238" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#9ab0d4">Zero LLM cost per run</text>
+
+  <line x1="795" y1="258" x2="795" y2="288" stroke="#fbbc00" stroke-width="2" marker-end="url(#aAmber)"/>
+
+  <rect x="678" y="294" width="234" height="114" rx="6" fill="#111c33" stroke="#7ee0a0" stroke-opacity="0.45"/>
+  <text x="694" y="318" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#7ee0a0">DEV MOCK LAKEHOUSE</text>
+  <text x="694" y="340" font-family="Inter, sans-serif" font-size="11.5" fill="#e9f0ff">Prod-parity catalog &amp; joins</text>
+  <text x="694" y="360" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">Users + AI freely build, test,</text>
+  <text x="694" y="378" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">and open PRs with zero risk</text>
+  <text x="694" y="396" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#7ee0a0">100% SYNTHETIC · ZERO PII</text>
+</svg>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470">
+  <defs>
+    <pattern id="grid3" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#dbe6ff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+    <marker id="wAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbc00"/>
+    </marker>
+    <marker id="wBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b9bff"/>
+    </marker>
+    <marker id="wPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c79bff"/>
+    </marker>
+    <marker id="wGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7ee0a0"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="470" rx="8" fill="#070f20"/>
+  <rect width="960" height="470" rx="8" fill="url(#grid3)"/>
+
+  <text x="32" y="38" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="700" letter-spacing="2" fill="#fbbc00">CI/CD ARCHITECTURE // CODE PROMOTION vs. GOVERNED DATA PUSH</text>
+  <line x1="32" y1="52" x2="928" y2="52" stroke="#dbe6ff" stroke-opacity="0.1"/>
+
+  <!-- Top Lane Label: CODE PROMOTION -->
+  <text x="32" y="74" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="#fbbc00">LANE A // CODE &amp; PIPELINE PROMOTION (CI/CD VIA SHORT-LIVED OIDC — ZERO DATA MOVED)</text>
+
+  <!-- Step 1: Self-Service Dev + AI -->
+  <rect x="32" y="86" width="206" height="172" rx="7" fill="#111c33" stroke="#fbbc00" stroke-opacity="0.5"/>
+  <rect x="32" y="86" width="206" height="30" rx="7" fill="#fbbc00" fill-opacity="0.14"/>
+  <text x="46" y="105" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#fbbc00">1. DEV (USER + AI)</text>
+  <text x="46" y="136" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Write PySpark / dbt / BI</text>
+  <text x="46" y="156" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Run on synthetic mock</text>
+  <text x="46" y="176" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Inspect DAG &amp; charts</text>
+  <text x="46" y="196" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Open Git PR directly</text>
+  <rect x="46" y="216" width="178" height="28" rx="4" fill="#0a1326" stroke="#7ee0a0" stroke-opacity="0.35"/>
+  <text x="135" y="234" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" font-weight="700" fill="#7ee0a0" text-anchor="middle">SELF-SERVICE SAFE ZONE</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="238" y1="172" x2="262" y2="172" stroke="#fbbc00" stroke-width="2" marker-end="url(#wAmber)"/>
+
+  <!-- Step 2: CI Gate + Staging Connection Tests -->
+  <rect x="270" y="86" width="212" height="172" rx="7" fill="#111c33" stroke="#5b9bff" stroke-opacity="0.5"/>
+  <rect x="270" y="86" width="212" height="30" rx="7" fill="#5b9bff" fill-opacity="0.14"/>
+  <text x="284" y="105" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#5b9bff">2. CI + STAGING TESTS</text>
+  <text x="284" y="136" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">✓ Lint, secrets &amp; unit tests</text>
+  <text x="284" y="156" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">✓ Live connector &amp; TLS test</text>
+  <text x="284" y="176" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">✓ Vault / OIDC / IAM check</text>
+  <text x="284" y="196" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">✓ Idempotent DAG dry-run</text>
+  <rect x="284" y="216" width="184" height="28" rx="4" fill="#0a1326" stroke="#5b9bff" stroke-opacity="0.35"/>
+  <text x="376" y="234" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" font-weight="700" fill="#5b9bff" text-anchor="middle">REAL CONNECTIONS VERIFIED</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="482" y1="172" x2="506" y2="172" stroke="#5b9bff" stroke-width="2" marker-end="url(#wBlue)"/>
+
+  <!-- Step 3: Prod Immutable Release -->
+  <rect x="514" y="86" width="196" height="172" rx="7" fill="#111c33" stroke="#ff5625" stroke-opacity="0.5"/>
+  <rect x="514" y="86" width="196" height="30" rx="7" fill="#ff5625" fill-opacity="0.16"/>
+  <text x="528" y="105" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#ff7a5c">3. PROD RELEASE</text>
+  <text x="528" y="136" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Approval + signed bundle</text>
+  <text x="528" y="156" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Atomic table swap</text>
+  <text x="528" y="176" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Live BI &amp; SLA monitors</text>
+  <text x="528" y="196" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Delta Time Travel rollback</text>
+  <rect x="528" y="216" width="168" height="28" rx="4" fill="#0a1326" stroke="#ff5625" stroke-opacity="0.45"/>
+  <text x="612" y="234" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" font-weight="700" fill="#ff7a5c" text-anchor="middle">LIVE OPERATIONAL TRUTH</text>
+
+  <!-- Arrow 3 -> 4 (Sanitized Subset Data Push) -->
+  <line x1="710" y1="172" x2="736" y2="172" stroke="#c79bff" stroke-width="2" marker-end="url(#wPurple)"/>
+
+  <!-- Step 4: Pre-Prod Locked ML Enclave -->
+  <rect x="744" y="86" width="184" height="172" rx="7" fill="#111c33" stroke="#c79bff" stroke-opacity="0.55"/>
+  <rect x="744" y="86" width="184" height="30" rx="7" fill="#c79bff" fill-opacity="0.15"/>
+  <text x="758" y="105" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#c79bff">4. PRE-PROD ML</text>
+  <text x="758" y="136" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Scrubbed Prod subset</text>
+  <text x="758" y="156" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• No-egress training VPC</text>
+  <text x="758" y="176" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Canary &amp; DP privacy test</text>
+  <text x="758" y="196" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Signed MLflow Registry</text>
+  <rect x="758" y="216" width="156" height="28" rx="4" fill="#0a1326" stroke="#c79bff" stroke-opacity="0.45"/>
+  <text x="836" y="234" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" font-weight="700" fill="#c79bff" text-anchor="middle">ZERO TRADE-SECRET LEAK</text>
+
+  <!-- Bottom Lane: GOVERNED DATA & MODEL FLOWS -->
+  <line x1="32" y1="282" x2="928" y2="282" stroke="#dbe6ff" stroke-opacity="0.1"/>
+  <text x="32" y="304" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="#7ee0a0">LANE B // ONE-WAY GOVERNED DATA PUSHES &amp; MODEL PROMOTION</text>
+
+  <!-- Flow Box 1: Prod -> Dev Metadata Only -->
+  <rect x="32" y="318" width="286" height="122" rx="6" fill="#111c33" stroke="#5b9bff" stroke-opacity="0.4"/>
+  <text x="48" y="342" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#5b9bff">DICTIONARY + PROD STATS → DEV</text>
+  <text x="48" y="364" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Stage 1: Data dictionary (no Prod)</text>
+  <text x="48" y="383" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Stage 2: Optional k-anon profile</text>
+  <text x="48" y="402" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Zero raw rows or PII exported</text>
+  <text x="48" y="424" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#7ee0a0">Keeps AI Dev accurate &amp; leak-free</text>
+
+  <!-- Flow Box 2: Prod -> Pre-Prod Sanitized Subset -->
+  <rect x="336" y="318" width="292" height="122" rx="6" fill="#111c33" stroke="#c79bff" stroke-opacity="0.45"/>
+  <text x="352" y="342" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#c79bff">PROD → PRE-PROD (SCRUBBED SUBSET)</text>
+  <text x="352" y="364" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Stratified sample of Prod tables</text>
+  <text x="352" y="383" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Drop PII, pricing &amp; client secrets</text>
+  <text x="352" y="402" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• One-way KMS salt + bucketing</text>
+  <text x="352" y="424" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#c79bff">Real ML signal without business leaks</text>
+
+  <!-- Flow Box 3: Pre-Prod -> Prod Signed Model Promotion -->
+  <rect x="646" y="318" width="282" height="122" rx="6" fill="#111c33" stroke="#7ee0a0" stroke-opacity="0.45"/>
+  <text x="662" y="342" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#7ee0a0">PRE-PROD → PROD (MODEL ARTIFACT)</text>
+  <text x="662" y="364" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Model passes leakage &amp; eval gates</text>
+  <text x="662" y="383" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Signed artifact promoted via CI/CD</text>
+  <text x="662" y="402" font-family="Inter, sans-serif" font-size="11.5" fill="#d9e2ff">• Runs inference inside Prod enclave</text>
+  <text x="662" y="424" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" fill="#7ee0a0">Weights stay locked end-to-end</text>
+</svg>

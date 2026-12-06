@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070f20"/>
+      <stop offset="60%" stop-color="#0c1730"/>
+      <stop offset="100%" stop-color="#131829"/>
+    </linearGradient>
+    <radialGradient id="glowAmber" cx="18%" cy="52%" r="34%">
+      <stop offset="0%" stop-color="#fbbc00" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#fbbc00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowOrange" cx="62%" cy="52%" r="28%">
+      <stop offset="0%" stop-color="#ff5625" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ff5625" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="86%" cy="52%" r="28%">
+      <stop offset="0%" stop-color="#c79bff" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#c79bff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#fbbc00" fill-opacity="0.07"/>
+    </pattern>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbc00"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b9bff"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c79bff"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="400" fill="url(#bg)"/>
+  <rect width="960" height="400" fill="url(#dots)"/>
+  <rect width="960" height="400" fill="url(#glowAmber)"/>
+  <rect width="960" height="400" fill="url(#glowOrange)"/>
+  <rect width="960" height="400" fill="url(#glowPurple)"/>
+
+  <!-- Header -->
+  <text x="44" y="44" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="700" letter-spacing="2.4" fill="#fbbc00">DATA_PLATFORM // 4-TIER AI-SAFE ARCHITECTURE</text>
+  <text x="916" y="44" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" letter-spacing="1.4" fill="#7ee0a0" text-anchor="end">SECURITY THAT ENABLES SELF-SERVICE</text>
+  <line x1="44" y1="58" x2="916" y2="58" stroke="#dbe6ff" stroke-opacity="0.1"/>
+
+  <!-- AI Sandbox Zone around DEV -->
+  <rect x="44" y="82" width="212" height="236" rx="10" fill="#fbbc00" fill-opacity="0.05" stroke="#fbbc00" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <rect x="56" y="72" width="170" height="20" rx="4" fill="#0c1730" stroke="#fbbc00" stroke-opacity="0.6"/>
+  <text x="141" y="86" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" letter-spacing="1.2" fill="#fbbc00" text-anchor="middle">SELF-SERVICE AI SANDBOX</text>
+
+  <!-- Tier 1: DEV -->
+  <rect x="58" y="106" width="184" height="196" rx="8" fill="#111c33" stroke="#fbbc00" stroke-opacity="0.45"/>
+  <rect x="58" y="106" width="184" height="5" rx="2" fill="#fbbc00"/>
+  <text x="74" y="136" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" letter-spacing="1.6" fill="#fbbc00">01 // DEV</text>
+  <text x="74" y="162" font-family="'Space Grotesk', Inter, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff">Mock Lakehouse</text>
+  <text x="74" y="184" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">Synthetic prod-shaped</text>
+  <text x="74" y="200" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">data for safe iteration</text>
+  <rect x="74" y="220" width="152" height="24" rx="4" fill="#7ee0a0" fill-opacity="0.12" stroke="#7ee0a0" stroke-opacity="0.45"/>
+  <text x="150" y="236" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="#7ee0a0" text-anchor="middle">AI BUILD &amp; TEST: YES</text>
+  <text x="74" y="268" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6a7a98">Pipelines · SQL · BI</text>
+  <text x="74" y="284" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6a7a98">Users push via Git PR</text>
+
+  <!-- Vertical AI Air-Gap Barrier -->
+  <line x1="274" y1="82" x2="274" y2="330" stroke="#ff5625" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="242" y="170" width="64" height="22" rx="4" fill="#0c1730" stroke="#fbbc00" stroke-opacity="0.6"/>
+  <text x="274" y="185" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8.5" font-weight="700" fill="#fbbc00" text-anchor="middle">CI/CD PR</text>
+
+  <!-- Arrow DEV -> STG -->
+  <line x1="242" y1="204" x2="294" y2="204" stroke="#fbbc00" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+  <!-- Tier 2: STG -->
+  <rect x="302" y="106" width="182" height="196" rx="8" fill="#111c33" stroke="#5b9bff" stroke-opacity="0.45"/>
+  <rect x="302" y="106" width="182" height="5" rx="2" fill="#5b9bff"/>
+  <text x="318" y="136" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" letter-spacing="1.6" fill="#5b9bff">02 // STG</text>
+  <text x="318" y="162" font-family="'Space Grotesk', Inter, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff">Real Connections</text>
+  <text x="318" y="184" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">Live connectors, IAM,</text>
+  <text x="318" y="200" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">VPC &amp; DAG integration</text>
+  <rect x="318" y="220" width="150" height="24" rx="4" fill="#ff5625" fill-opacity="0.1" stroke="#ff5625" stroke-opacity="0.35"/>
+  <text x="393" y="236" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="#ff7a5c" text-anchor="middle">AI ACCESS: BLOCKED</text>
+  <text x="318" y="268" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6a7a98">API · Auth · Retries</text>
+  <text x="318" y="284" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6a7a98">OIDC CI/CD deploy</text>
+
+  <!-- Arrow STG -> PROD -->
+  <line x1="484" y1="204" x2="510" y2="204" stroke="#5b9bff" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <!-- Tier 3: PROD -->
+  <rect x="518" y="106" width="182" height="196" rx="8" fill="#111c33" stroke="#ff5625" stroke-opacity="0.5"/>
+  <rect x="518" y="106" width="182" height="5" rx="2" fill="#ff5625"/>
+  <text x="534" y="136" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" letter-spacing="1.6" fill="#ff7a5c">03 // PROD</text>
+  <text x="534" y="162" font-family="'Space Grotesk', Inter, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff">Live Lakehouse</text>
+  <text x="534" y="184" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">Restricted live PII &amp;</text>
+  <text x="534" y="200" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">mission-critical SLAs</text>
+  <rect x="534" y="220" width="150" height="24" rx="4" fill="#ff5625" fill-opacity="0.16" stroke="#ff5625" stroke-opacity="0.55"/>
+  <text x="609" y="236" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="#ff7a5c" text-anchor="middle">STRICT ISOLATION</text>
+  <text x="534" y="268" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6a7a98">Immutable releases</text>
+  <text x="534" y="284" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6a7a98">Source of truth</text>
+
+  <!-- Arrow PROD -> PRE-PROD (sanitized subset) -->
+  <line x1="700" y1="204" x2="726" y2="204" stroke="#c79bff" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <rect x="687" y="168" width="54" height="22" rx="4" fill="#0c1730" stroke="#c79bff" stroke-opacity="0.6"/>
+  <text x="714" y="183" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="8" font-weight="700" fill="#c79bff" text-anchor="middle">SUBSET</text>
+
+  <!-- Tier 4: PRE-PROD (downstream of Prod) -->
+  <rect x="734" y="106" width="182" height="196" rx="8" fill="#111c33" stroke="#c79bff" stroke-opacity="0.5"/>
+  <rect x="734" y="106" width="182" height="5" rx="2" fill="#c79bff"/>
+  <text x="750" y="136" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" letter-spacing="1.6" fill="#c79bff">04 // PRE-PROD</text>
+  <text x="750" y="162" font-family="'Space Grotesk', Inter, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff">Locked ML Enclave</text>
+  <text x="750" y="184" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">Scrubbed Prod subset</text>
+  <text x="750" y="200" font-family="Inter, sans-serif" font-size="11.5" fill="#9ab0d4">for model training</text>
+  <rect x="750" y="220" width="150" height="24" rx="4" fill="#c79bff" fill-opacity="0.14" stroke="#c79bff" stroke-opacity="0.5"/>
+  <text x="825" y="236" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="#c79bff" text-anchor="middle">VPC LOCKED · NO EGRESS</text>
+  <text x="750" y="268" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6a7a98">PII stripped · DP/evals</text>
+  <text x="750" y="284" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6a7a98">Signed model registry</text>
+
+  <!-- Bottom return loop: Metadata & Stats only from Prod to Dev -->
+  <path d="M 609 302 L 609 364 L 150 364 L 150 310" fill="none" stroke="#5b9bff" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowBlue)"/>
+  <rect x="240" y="352" width="320" height="22" rx="4" fill="#0c1730" stroke="#5b9bff" stroke-opacity="0.45"/>
+  <text x="400" y="367" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9" letter-spacing="0.9" fill="#5b9bff" text-anchor="middle">DDL + K-ANONYMOUS STATS ONLY (NO RAW ROWS)</text>
+</svg>

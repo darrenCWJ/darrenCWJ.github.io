@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mock Dev Data, Staging Tests &amp; OIDC CI/CD | Darren Chua</title>
+<meta name="description" content="How to generate high-fidelity Dev mock data from a Data Dictionary, test real connections and negative RBAC in Staging, and promote code via OIDC CI/CD on Databricks or Snowflake."/>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="canonical" href="https://darrencwj.github.io/post-ai-safe-data-platform-part-2-mock-data-and-cicd.html"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://darrencwj.github.io/post-ai-safe-data-platform-part-2-mock-data-and-cicd.html"/>
+<meta property="og:title" content="Mock Dev Data, Staging Tests &amp; OIDC CI/CD"/>
+<meta property="og:description" content="How to generate high-fidelity Dev mock data from a Data Dictionary, test real connections and negative RBAC in Staging, and promote code via OIDC CI/CD on Databricks or Snowflake."/>
+<meta property="og:image" content="https://darrencwj.github.io/images/posts/four-tier-ai-safe-data-platform/cover-part-2.svg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Mock Dev Data, Staging Tests &amp; OIDC CI/CD"/>
+<meta name="twitter:description" content="How to generate high-fidelity Dev mock data from a Data Dictionary, test real connections and negative RBAC in Staging, and promote code via OIDC CI/CD on Databricks or Snowflake."/>
+<meta name="twitter:image" content="https://darrencwj.github.io/images/posts/four-tier-ai-safe-data-platform/cover-part-2.svg"/>
+<link rel="stylesheet" href="tailwind.css"/>
+<style id="theme-vars">:root { --c-background: 7 18 42; --c-surface: 7 18 42; --c-surface-dim: 7 18 42; --c-surface-bright: 47 57 82; --c-surface-container-lowest: 3 13 37; --c-surface-container-low: 16 27 51; --c-surface-container: 21 31 55; --c-surface-container-high: 31 41 66; --c-surface-container-highest: 42 52 78; --c-on-surface: 217 226 255; --c-on-surface-variant: 212 197 171; --c-outline: 156 143 120; --c-outline-variant: 80 69 50; --c-primary: 255 226 171; --c-on-primary: 64 45 0; --c-primary-container: 255 191 0; --c-on-primary-container: 109 80 0; --c-primary-fixed-dim: 251 188 0; --c-secondary-container: 255 86 37; --c-on-secondary-container: 84 17 0; --c-tertiary: 219 230 255; --c-on-tertiary: 35 49 72; --c-on-background: 217 226 255; --c-surface-variant: 42 52 78; --c-surface-tint: 251 188 0; }</style>
+<link rel="stylesheet" href="posts.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<nav class="post-nav">
+  <a class="post-nav-brand" href="index.html">DARREN.CWJ</a>
+  <div class="post-nav-links">
+    <a href="index.html#projects">Works</a>
+    <a href="index.html#timeline">Experience</a>
+    <a href="index.html#certs">Certs</a>
+    <a href="posts.html" class="is-current">Posts</a>
+    <a href="index.html#contact">Connect</a>
+  </div>
+</nav>
+
+<div class="post-shell">
+  <aside class="post-sidebar" id="post-sidebar"><div class="post-side-label">BROWSE</div><div class="post-side-group"><button type="button" class="post-side-cat" aria-expanded="false"><span class="post-side-caret">&#9656;</span><span class="post-side-name">AI ENGINEERING</span><span class="post-side-count">1</span></button><div class="post-side-list"><a class="post-side-item" href="post-cantonese-stt-benchmark.html"><span class="post-side-title">Benchmarking Cantonese STT across five providers</span></a></div></div><div class="post-side-group is-open"><button type="button" class="post-side-cat" aria-expanded="true"><span class="post-side-caret">&#9656;</span><span class="post-side-name">DATA PLATFORM</span><span class="post-side-count">3</span></button><div class="post-side-list"><div class="post-side-series is-open"><button type="button" class="post-side-series-head" aria-expanded="true"><span class="post-side-caret">&#9656;</span><span class="post-side-series-name">AI-Safe Data Platform</span><span class="post-side-count">3</span></button><div class="post-side-series-items"><a class="post-side-item is-step" href="post-ai-safe-data-platform-part-1-architecture.html"><span class="post-side-step">1</span><span class="post-side-title">4-Tier Architecture &amp; Self-Service Dev</span></a><a class="post-side-item is-step is-current" href="post-ai-safe-data-platform-part-2-mock-data-and-cicd.html"><span class="post-side-step">2</span><span class="post-side-title">Mock Dev Data, Staging Tests &amp; OIDC CI/CD</span></a><a class="post-side-item is-step" href="post-ai-safe-data-platform-part-3-preprod-ml-security.html"><span class="post-side-step">3</span><span class="post-side-title">Locked Pre-Prod ML &amp; Platform Guardrails</span></a></div></div></div></div></aside>
+  <button class="post-chev" id="post-chev" type="button" aria-expanded="true"
+          aria-controls="post-sidebar" aria-label="Toggle post navigation">&lsaquo;</button>
+  <div class="post-scrim" id="post-scrim" hidden></div>
+
+  <main class="post-main">
+    <nav class="post-crumb" aria-label="Breadcrumb">
+      <a href="index.html">HOME</a> / <a href="posts.html">POSTS</a> / <span>DATA PLATFORM / AI-SAFE DATA PLATFORM</span>
+    </nav>
+    <h1 class="post-title">Mock Dev Data, Staging Tests &amp; OIDC CI/CD</h1>
+    <div class="post-meta">2026-12-07 · 8 MIN READ</div>
+    <div class="post-tags"><span class="post-tag">DATA ENGINEERING</span><span class="post-tag">CI/CD</span><span class="post-tag">SYNTHETIC DATA</span><span class="post-tag">TESTING</span></div>
+    <img class="post-cover" src="images/posts/four-tier-ai-safe-data-platform/cover-part-2.svg" alt="Mock Dev Data, Staging Tests &amp; OIDC CI/CD"/>
+    <article class="post-panel"><div class="markdown-alert markdown-alert-note"><p class="markdown-alert-title"><svg class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p><strong>Series — AI-Safe Data Platform</strong></p>
+<ol>
+<li><a href="post-ai-safe-data-platform-part-1-architecture.html">4-Tier Architecture &amp; Self-Service Dev</a></li>
+<li><strong>Mock Dev Data, Staging Tests &amp; OIDC CI/CD</strong> <em>(this post)</em></li>
+<li><a href="post-ai-safe-data-platform-part-3-preprod-ml-security.html">Locked Pre-Prod ML &amp; Platform Guardrails</a></li>
+</ol>
+</div>
+<p>In <a href="post-ai-safe-data-platform-part-1-architecture.html">Part 1</a>, we established why splitting a lakehouse into <code>Dev → Staging → Prod → Pre-Prod</code> lets both engineers and domain users build with AI inside <code>Dev</code> without touching production rows. That architecture lives or dies on three mechanics: <strong>how realistic your Dev mock data is</strong>, <strong>how thoroughly Staging tests real connections</strong>, and <strong>how cleanly CI/CD separates code promotion from data movement</strong>.</p>
+<h2 id="how-to-generate-high-fidelity-mock-data-for-dev" tabindex="-1">How to generate high-fidelity mock data for Dev</h2>
+<p>Naive <code>Faker</code> scripts fail almost immediately in real data engineering: random foreign keys break every join, uniform random values hide Spark hot-key skew, and flat synthetic numbers produce meaningless dashboards.</p>
+<p>The cleanest way to solve this—especially in regulated environments where even running a profiling job inside Prod takes months of security review—is a <strong>2-stage hybrid synthesis pipeline: start from your Data Dictionary on Day 1, then optionally layer in k-anonymous Prod stats later.</strong></p>
+<figure class="post-figure"><img src="images/posts/four-tier-ai-safe-data-platform/mock-data-generation-pipeline.svg" alt="2-stage mock data generation pipeline: Data Dictionary first plus optional Prod stats overlay" loading="lazy" decoding="async"><figcaption>Fig 1. Stage 1 generates deterministic Dev mock data directly from a Data Dictionary (zero Prod access); Stage 2 optionally overlays k-anonymous Prod stats for realistic skew and drift detection.</figcaption></figure>
+<h3 id="stage-1-data-dictionary-first-zero-prod-access-on-day-1" tabindex="-1">Stage 1: Data Dictionary-first (zero Prod access on Day 1)</h3>
+<p>A <strong>Data Dictionary</strong>—whether it lives in dbt <code>schema.yml</code>, Unity Catalog / Snowflake comments, DataHub/Collibra, or a structured YAML/CSV—is pure metadata with zero sensitive records. Even better, it captures <strong>semantics that raw table statistics cannot</strong>: what each column represents, primary/foreign key relationships, valid enum codes, PII tags, and cross-column business rules (<code>resolved_at &gt;= opened_at</code>).</p>
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-yaml"><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># dictionary/bronze_incidents.yml — zero Prod access required</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">table</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">bronze.incidents</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">primary_key</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">incident_id</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">columns</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">incident_id</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">STRING</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    description</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Unique ticket identifier (UUID v4)</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    nullable</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">false</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">agency_code</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">STRING</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    description</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Owning government agency short code</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    references</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">bronze.dim_agency.agency_code</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    nullable</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">true</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">severity_tier</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">STRING</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    description</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Incident priority level</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    allowed_values</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">P1</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">P2</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">P3</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">P4</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    nullable</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">false</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">opened_at</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">TIMESTAMP</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    description</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">UTC timestamp when the ticket was created</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    nullable</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">false</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">resolved_at</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">TIMESTAMP</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    description</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">UTC timestamp when resolved; NULL if still open</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    rule</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"resolved_at IS NULL OR resolved_at >= opened_at"</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    nullable</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">true</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">reporter_note</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    type</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">STRING</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    description</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Free-text incident summary written by officer</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    pii</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">true</span></span></code></pre>
+<div class="markdown-alert markdown-alert-tip"><p class="markdown-alert-title"><svg class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p><strong>Have AI generate the <em>generator code</em>, not the rows.</strong> Asking an LLM to output 100,000 fake rows directly is slow, expensive, and inconsistent. Instead, feed the Data Dictionary to an AI once to emit a <strong>deterministic Python/PySpark + Faker script</strong> (mapping column descriptions, FKs, PII tags, and rules into executable code), code-review it, and commit it to Git. After that, regenerating 10k or 5M rows costs zero LLM tokens and is 100% reproducible.</p>
+</div>
+<h3 id="stage-2-optional-in-prod-k-anonymous-stats-overlay" tabindex="-1">Stage 2: Optional in-Prod k-anonymous stats overlay</h3>
+<p>A Data Dictionary gets you running immediately—even before Prod tables exist—and handles schemas, joins, formats, and business rules cleanly. Where a dictionary alone falls short is <strong>real statistical skew and messiness</strong>: dictionaries describe the <em>ideal</em> schema (&quot;never null, four equal categories&quot;), whereas Prod has 8% nulls, 52% <code>P3</code> tickets, and three agencies producing 70% of all rows.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Stage 1: Data Dictionary alone</th>
+<th>Stage 2: Dictionary + optional Prod stats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Schema, types &amp; PK/FK joins</strong></td>
+<td>Exact (if synced with DDL)</td>
+<td>Exact + automated dictionary-vs-Prod drift alerts</td>
+</tr>
+<tr>
+<td><strong>Valid enums &amp; cross-column rules</strong></td>
+<td>Strong (<code>resolved_at &gt;= opened_at</code>)</td>
+<td>Same</td>
+</tr>
+<tr>
+<td><strong>Class imbalance &amp; join skew</strong></td>
+<td>Uniform / hand-estimated</td>
+<td>Realistic Zipf skew &amp; true category weights</td>
+</tr>
+<tr>
+<td><strong>Null rates &amp; real-world messiness</strong></td>
+<td>Idealized (supplemented by <code>edge_cases.yaml</code>)</td>
+<td>True null % + quantiles + <code>edge_cases.yaml</code></td>
+</tr>
+<tr>
+<td><strong>Security approval friction</strong></td>
+<td><strong>Minimal</strong> (zero Prod touch)</td>
+<td>Requires sign-off on k-anonymous stats export</td>
+</tr>
+</tbody>
+</table>
+<p>When you are ready to upgrade fidelity, schedule a lightweight in-Prod profiler that exports a small, human-auditable <code>profile.json</code>—strictly dropping PII/free-text columns and any category appearing fewer than <code>k</code> times (e.g., <code>k = 20</code>)—through a JSON-schema privacy gate. Diffing that profile against your Data Dictionary automatically catches stale documentation as a bonus.</p>
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-json"><span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">  "table"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"bronze.incidents"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">  "row_count_prod"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">4820000</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">  "dev_scale_factor"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.01</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">  "columns"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">    "agency_code"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:   { </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"null_rate"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.002</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"zipf_exponent"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">1.15</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">    "severity_tier"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: { </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"null_rate"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.0</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,   </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"enum_weights"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: { </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"P1"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.04</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"P2"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.19</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"P3"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.52</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"P4"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.25</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> } },</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">    "opened_at"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:     { </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"range_days"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">365</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,  </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"weekday_bias"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">1.6</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">    "resolution_m"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:  { </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"null_rate"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.08</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,  </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"dist"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"lognormal"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"p50"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">95</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"p95"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">680</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">"max"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">4320</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<h3 id="topological-synthesis-edge-cases-dual-scale-presets" tabindex="-1">Topological synthesis, edge cases &amp; dual scale presets</h3>
+<p>Inside Dev, the compiled generator builds parent dimension tables first (following the dictionary's <code>references</code> graph), samples child foreign keys with Zipf weights, enforces cross-column rules, and injects deliberate anomalies from a Git-tracked <code>edge_cases.yaml</code>:</p>
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-python"><span class="line"><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> numpy </span><span style="color:#F97583;--shiki-dark:#F97583">as</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> np</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">from</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> faker </span><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> Faker</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">def</span><span style="color:#B392F0;--shiki-dark:#B392F0"> generate_fact_incidents</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(parent_agency_ids: list[</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">str</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">], n_rows: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">int</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, seed: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">int</span><span style="color:#F97583;--shiki-dark:#F97583"> =</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 42</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    rng </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> np.random.default_rng(seed)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    fake </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> Faker()</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    Faker.seed(seed)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    # Zipf-weighted parent sampling reproduces real Prod join skew in Dev</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    ranks </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> np.arange(</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">1</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">len</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(parent_agency_ids) </span><span style="color:#F97583;--shiki-dark:#F97583">+</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 1</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    weights </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 1.0</span><span style="color:#F97583;--shiki-dark:#F97583"> /</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> (ranks </span><span style="color:#F97583;--shiki-dark:#F97583">**</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 1.15</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    weights </span><span style="color:#F97583;--shiki-dark:#F97583">/=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> weights.sum()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    agencies </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> rng.choice(parent_agency_ids, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">size</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">n_rows, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">p</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">weights)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    severities </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> rng.choice([</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"P1"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"P2"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"P3"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"P4"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">], </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">size</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">n_rows, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">p</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">[</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.04</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.19</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.52</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.25</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">])</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    durations </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> np.clip(rng.lognormal(</span><span style="color:#FFAB70;--shiki-dark:#FFAB70">mean</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">4.55</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">sigma</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0.95</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">size</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">n_rows).astype(</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">int</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">), </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">1</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">4320</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    is_open </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> rng.random(n_rows) </span><span style="color:#F97583;--shiki-dark:#F97583">&#x3C;</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 0.08</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    rows </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> [</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        {</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">            "incident_id"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: fake.uuid4(),</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">            "agency_code"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">None</span><span style="color:#F97583;--shiki-dark:#F97583"> if</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> rng.random() </span><span style="color:#F97583;--shiki-dark:#F97583">&#x3C;</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 0.002</span><span style="color:#F97583;--shiki-dark:#F97583"> else</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> str</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(agencies[i]),</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">            "severity_tier"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">str</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(severities[i]),</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">            "resolution_m"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">None</span><span style="color:#F97583;--shiki-dark:#F97583"> if</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> is_open[i] </span><span style="color:#F97583;--shiki-dark:#F97583">else</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> int</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(durations[i]),</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">            "reporter_note"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: fake.sentence(</span><span style="color:#FFAB70;--shiki-dark:#FFAB70">nb_words</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">10</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        for</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> i </span><span style="color:#F97583;--shiki-dark:#F97583">in</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> range</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(n_rows)</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    ]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    # Inject 1% duplicate event bursts so deduplication logic is always tested in Dev</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    rows.extend(rows[: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">max</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">1</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">int</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(n_rows </span><span style="color:#F97583;--shiki-dark:#F97583">*</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 0.01</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">))])</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    return</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> rows</span></span></code></pre>
+<p>Pair the generator with <code>edge_cases.yaml</code> (duplicate bursts, 14-day late-arriving facts, orphan FKs, SCD Type 2 mid-day updates, and midnight/timezone boundary rows) and expose two scale presets:</p>
+<ul>
+<li><strong><code>ci</code> preset (<code>~10k</code> rows/table):</strong> Runs in seconds on a laptop or GitHub Actions runner using the NumPy + Faker script above with DuckDB or local Spark for rapid AI iteration.</li>
+<li><strong><code>dev-perf</code> preset (<code>~1M–5M+</code> rows/table):</strong> Uses a distributed PySpark generator such as <strong>Databricks Labs <code>dbldatagen</code></strong> (which natively parses SQL/DDL schemas and distributes weighted, skewed generation across Spark workers) so users and AI can verify realistic query plans and dashboard filter latencies without driver-node bottlenecks.</li>
+</ul>
+<h2 id="staging-testing-actual-connections-before-prod" tabindex="-1">Staging: testing actual connections before Prod</h2>
+<p>Mock data in Dev proves your SQL and PySpark logic is sound, <strong>but it cannot prove your pipeline will actually connect in the real network</strong>. Almost half of real-world data pipeline outages aren't transformation bugs—they are broken firewall rules, expired OAuth tokens, wrong IAM grants, API pagination changes, or malformed file encodings.</p>
+<p>Staging runs the promoted code inside the real cloud network topology against real non-production connectors and secrets, executing five layers of connection tests:</p>
+<ol>
+<li><strong>Network, VPC &amp; TLS reachability:</strong> Confirms PrivateLink endpoints, VPC peering, DNS resolution, egress allowlists, and TLS certificate chains to upstream databases, SFTP servers, REST APIs, Kafka/Event Hubs, and downstream BI targets.</li>
+<li><strong>Auth, IAM &amp; Secret-Manager resolution:</strong> Verifies that the CI/CD service principal can mint short-lived OIDC/Managed Identity tokens, fetch secrets from Key Vault / AWS Secrets Manager, and passes <strong>both positive and negative RBAC tests</strong> (proving it <em>can</em> read its source and write its target, and is <em>explicitly denied</em> access to unrelated catalogs).</li>
+<li><strong>Real connector &amp; protocol behavior:</strong> Exercises actual JDBC/ODBC drivers, REST pagination cursors, HTTP 429 rate-limit backoff/retries, OAuth token refresh mid-job, and real file compression/encoding quirks (UTF-8 BOM, escaped quotes, nested JSON).</li>
+<li><strong>End-to-end orchestration &amp; idempotency:</strong> Triggers the real Airflow / Databricks Workflow DAG end-to-end—and runs the same batch <strong>twice</strong> to prove incremental <code>MERGE</code> logic produces zero duplicate rows, handles retries cleanly, and fires failure alerts to Slack/Teams/PagerDuty.</li>
+<li><strong>Schema-contract &amp; downstream smoke tests:</strong> Verifies upstream payloads match declared <code>dbt</code> / Soda contracts and confirms downstream BI views and semantic queries compile and execute within latency budgets.</li>
+</ol>
+<div class="code-tabs" data-tab-group="platform">
+<div class="code-tabs-bar" role="tablist" aria-label="Platform">
+  <button type="button" class="code-tab is-active" role="tab" aria-selected="true" data-tab="databricks">DATABRICKS</button>
+  <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="snowflake">SNOWFLAKE</button>
+</div>
+<div class="code-tab-panel is-active" role="tabpanel" data-tab-panel="databricks">
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-python"><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># tests/staging/test_connections_and_rbac.py (Databricks + Unity Catalog)</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> os</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> pytest</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> requests</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">from</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> pyspark.sql </span><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> SparkSession</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">def</span><span style="color:#B392F0;--shiki-dark:#B392F0"> test_upstream_api_connection_and_pagination</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">():</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">    """Verify real TLS, OAuth secret fetch, and pagination against Staging API."""</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    token </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> os.environ[</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"STG_UPSTREAM_OAUTH_TOKEN"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]  </span><span style="color:#6A737D;--shiki-dark:#6A737D"># injected from Vault by OIDC runner</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    resp </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> requests.get(</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        f</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">{</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">os.environ[</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">'STG_API_BASE_URL'</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">}</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">/v2/incidents?limit=10"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70;--shiki-dark:#FFAB70">        headers</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">{</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"Authorization"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">f</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"Bearer </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">{</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">token</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">}</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#FFAB70;--shiki-dark:#FFAB70">        timeout</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">15</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    )</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    assert</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> resp.status_code </span><span style="color:#F97583;--shiki-dark:#F97583">==</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 200</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    payload </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> resp.json()</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    assert</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> "items"</span><span style="color:#F97583;--shiki-dark:#F97583"> in</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> payload </span><span style="color:#F97583;--shiki-dark:#F97583">and</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> "next_cursor"</span><span style="color:#F97583;--shiki-dark:#F97583"> in</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> payload</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">def</span><span style="color:#B392F0;--shiki-dark:#B392F0"> test_least_privilege_catalog_boundaries</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(spark: SparkSession):</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">    """Job must read stg_bronze, write stg_gold, and be DENIED prod_bronze."""</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    assert</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> spark.table(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"stg_catalog.bronze.incidents"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">).limit(</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">1</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">).count() </span><span style="color:#F97583;--shiki-dark:#F97583">>=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    with</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> pytest.raises(</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">Exception</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">match</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"PERMISSION_DENIED|AccessControlException"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        spark.table(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"prod_catalog.bronze.incidents"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">).limit(</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">1</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">).collect()</span></span></code></pre>
+</div>
+<div class="code-tab-panel" role="tabpanel" data-tab-panel="snowflake" hidden>
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-python"><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># tests/staging/test_connections_and_rbac.py (Snowflake SQL via snowflake-connector)</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> os</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> pytest</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> requests</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> snowflake.connector</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">from</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> snowflake.connector.errors </span><span style="color:#F97583;--shiki-dark:#F97583">import</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> ProgrammingError</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">def</span><span style="color:#B392F0;--shiki-dark:#B392F0"> test_upstream_api_connection_and_pagination</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">():</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">    """Verify real TLS, OAuth secret fetch, and pagination against Staging API."""</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    token </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> os.environ[</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"STG_UPSTREAM_OAUTH_TOKEN"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]  </span><span style="color:#6A737D;--shiki-dark:#6A737D"># injected from Vault by OIDC runner</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    resp </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> requests.get(</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        f</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">{</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">os.environ[</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">'STG_API_BASE_URL'</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">}</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">/v2/incidents?limit=10"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70;--shiki-dark:#FFAB70">        headers</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">{</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"Authorization"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">f</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"Bearer </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">{</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">token</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">}</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#FFAB70;--shiki-dark:#FFAB70">        timeout</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">15</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    )</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    assert</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> resp.status_code </span><span style="color:#F97583;--shiki-dark:#F97583">==</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 200</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">    payload </span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> resp.json()</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    assert</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> "items"</span><span style="color:#F97583;--shiki-dark:#F97583"> in</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> payload </span><span style="color:#F97583;--shiki-dark:#F97583">and</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF"> "next_cursor"</span><span style="color:#F97583;--shiki-dark:#F97583"> in</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> payload</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">def</span><span style="color:#B392F0;--shiki-dark:#B392F0"> test_least_privilege_database_boundaries</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">(sf_conn: snowflake.connector.SnowflakeConnection):</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">    """Staging role must query STG_DB and be DENIED access to PROD_DB."""</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">    with</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> sf_conn.cursor() </span><span style="color:#F97583;--shiki-dark:#F97583">as</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> cur:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">        cur.execute(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"SELECT COUNT(*) FROM (SELECT 1 FROM STG_DB.BRONZE.INCIDENTS LIMIT 1)"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        assert</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> cur.fetchone()[</span><span style="color:#79B8FF;--shiki-dark:#79B8FF">0</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">] </span><span style="color:#F97583;--shiki-dark:#F97583">>=</span><span style="color:#79B8FF;--shiki-dark:#79B8FF"> 0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583;--shiki-dark:#F97583">        with</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8"> pytest.raises(ProgrammingError, </span><span style="color:#FFAB70;--shiki-dark:#FFAB70">match</span><span style="color:#F97583;--shiki-dark:#F97583">=</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"Insufficient privileges|does not exist or not authorized"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">            cur.execute(</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"SELECT 1 FROM PROD_DB.BRONZE.INCIDENTS LIMIT 1"</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">)</span></span></code></pre>
+</div>
+</div>
+<div class="markdown-alert markdown-alert-note"><p class="markdown-alert-title"><svg class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p>Testing <strong>negative permissions</strong> (<code>PERMISSION_DENIED</code> / <code>Insufficient privileges</code> against Prod) in Staging is cheap and catches misconfigured wildcard IAM or RBAC policies immediately—before a stray Staging job ever touches live Prod data.</p>
+</div>
+<h2 id="how-ci-cd-is-implemented-and-how-code-vs-data-are-pushed" tabindex="-1">How CI/CD is implemented—and how code vs. data are pushed</h2>
+<p>The single most important rule of a 4-tier platform is that <strong>code and data travel on completely separate lanes</strong>. Code moves <em>forward</em> through Git and CI/CD; raw data <strong>never</strong> flows backward from Prod into Dev or Staging.</p>
+<figure class="post-figure"><img src="images/posts/four-tier-ai-safe-data-platform/ai-dev-to-prod-workflow.svg" alt="CI/CD code promotion vs governed one-way data pushes and model training" loading="lazy" decoding="async"><figcaption>Fig 2. Lane A promotes code and configs via OIDC CI/CD; Lane B governs one-way sanitized data pushes out of Prod and signed model promotion back in.</figcaption></figure>
+<h3 id="lane-a-code-push-via-ci-cd-dev-staging-prod" tabindex="-1">Lane A: Code push via CI/CD (<code>Dev → Staging → Prod</code>)</h3>
+<p>Every pipeline, dbt model, Spark job, and BI-as-Code dashboard lives in Git and is deployed using immutable bundles authenticated via <strong>short-lived OIDC tokens</strong>—meaning zero long-lived cloud keys exist in developer laptops or <code>.env</code> files.</p>
+<div class="code-tabs" data-tab-group="platform">
+<div class="code-tabs-bar" role="tablist" aria-label="Platform">
+  <button type="button" class="code-tab is-active" role="tab" aria-selected="true" data-tab="databricks">DATABRICKS</button>
+  <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="snowflake">SNOWFLAKE</button>
+</div>
+<div class="code-tab-panel is-active" role="tabpanel" data-tab-panel="databricks">
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-yaml"><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># .github/workflows/data-platform-cicd.yml (Databricks Asset Bundles + OIDC)</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Data Platform CI/CD</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">on</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  pull_request</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    branches</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">main</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  push</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    branches</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">main</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">permissions</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  id-token</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">write</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # short-lived OIDC auth — no static cloud secrets</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  contents</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">read</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">jobs</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  dev-validate</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    runs-on</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">ubuntu-latest</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    steps</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">actions/checkout@v4</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Lint SQL, Python &#x26; scan for secrets</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          sqlfluff lint models/</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          ruff check jobs/</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          gitleaks detect --no-git</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Run pipeline &#x26; contract tests on seeded Dev mock data (Slim CI)</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          pytest tests/unit/</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          dbt build --target dev --select state:modified+ --defer --state ./prod-state</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  staging-integration</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    needs</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">dev-validate</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    if</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">github.event_name == 'push' &#x26;&#x26; github.ref == 'refs/heads/main'</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    environment</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">staging</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    runs-on</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">self-hosted</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">stg-vpc-runner</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    steps</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">actions/checkout@v4</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">databricks/setup-cli@main</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Validate &#x26; deploy bundle to Staging via OIDC</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        env</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_AUTH_TYPE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"github-oidc"</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_HOST</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.STG_DATABRICKS_HOST }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_CLIENT_ID</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.STG_DATABRICKS_CLIENT_ID }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          databricks bundle validate --target stg</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          databricks bundle deploy --target stg</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Run live connection, IAM &#x26; idempotency tests</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        env</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_AUTH_TYPE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"github-oidc"</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_HOST</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.STG_DATABRICKS_HOST }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_CLIENT_ID</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.STG_DATABRICKS_CLIENT_ID }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          pytest tests/staging/</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          databricks bundle run stg_integration_dag --target stg</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  prod-release</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    needs</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">staging-integration</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    environment</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">production</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # requires explicit human approver(s)</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    runs-on</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">self-hosted</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">prod-vpc-runner</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    steps</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">actions/checkout@v4</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">databricks/setup-cli@main</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Validate, deploy immutable bundle &#x26; run modified models in Prod</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        env</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_AUTH_TYPE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">"github-oidc"</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_HOST</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.PROD_DATABRICKS_HOST }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          DATABRICKS_CLIENT_ID</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.PROD_DATABRICKS_CLIENT_ID }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          databricks bundle validate --target prod</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          databricks bundle deploy --target prod</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          dbt build --target prod --select state:modified+ --state ./prod-state</span></span></code></pre>
+</div>
+<div class="code-tab-panel" role="tabpanel" data-tab-panel="snowflake" hidden>
+<pre class="shiki shiki-themes github-dark github-dark" style="background-color:#24292e;--shiki-dark-bg:#24292e;color:#e1e4e8;--shiki-dark:#e1e4e8" tabindex="0"><code class="language-yaml"><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># .github/workflows/data-platform-cicd.yml (Snowflake CLI + OIDC Workload Identity)</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Data Platform CI/CD</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;--shiki-dark:#79B8FF">on</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  pull_request</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    branches</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">main</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  push</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    branches</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">main</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">permissions</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  id-token</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">write</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # GitHub OIDC JWT federated to Snowflake SERVICE user (WIF)</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  contents</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">read</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">jobs</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  dev-validate</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    runs-on</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">ubuntu-latest</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    steps</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">actions/checkout@v4</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Lint SQL, Python &#x26; scan for secrets</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          sqlfluff lint models/</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          ruff check jobs/</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          gitleaks detect --no-git</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Run pipeline &#x26; contract tests on seeded Dev mock data (Slim CI)</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          pytest tests/unit/</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          dbt build --target dev --select state:modified+ --defer --state ./prod-state</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  staging-integration</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    needs</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">dev-validate</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    if</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">github.event_name == 'push' &#x26;&#x26; github.ref == 'refs/heads/main'</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    environment</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">staging</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    runs-on</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">self-hosted</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">stg-vpc-runner</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    steps</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">actions/checkout@v4</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">snowflakedb/snowflake-actions@v3</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        with</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          use-oidc</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">true</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Verify OIDC connection &#x26; deploy Staging objects</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        env</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          SNOWFLAKE_ACCOUNT</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.STG_SNOWFLAKE_ACCOUNT }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          SNOWFLAKE_ROLE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">CI_STG_ROLE</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          SNOWFLAKE_WAREHOUSE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">STG_CI_WH</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          snow connection test -x</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          snow dcm deploy --target STG -x</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Run live connection, RBAC &#x26; idempotency tests</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        env</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          SNOWFLAKE_ACCOUNT</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.STG_SNOWFLAKE_ACCOUNT }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          SNOWFLAKE_ROLE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">CI_STG_ROLE</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          pytest tests/staging/</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          dbt build --target stg --select state:modified+ --state ./prod-state</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">  prod-release</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    needs</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">staging-integration</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    environment</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">production</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # requires explicit human approver(s)</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    runs-on</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: [</span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">self-hosted</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">, </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">prod-vpc-runner</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">    steps</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">actions/checkout@v4</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">uses</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">snowflakedb/snowflake-actions@v3</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        with</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          use-oidc</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#79B8FF;--shiki-dark:#79B8FF">true</span></span>
+<span class="line"><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">      - </span><span style="color:#85E89D;--shiki-dark:#85E89D">name</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">Deploy immutable objects &#x26; run modified models in Prod</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        env</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          SNOWFLAKE_ACCOUNT</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">${{ vars.PROD_SNOWFLAKE_ACCOUNT }}</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          SNOWFLAKE_ROLE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">CI_PROD_ROLE</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">          SNOWFLAKE_WAREHOUSE</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">PROD_DEPLOY_WH</span></span>
+<span class="line"><span style="color:#85E89D;--shiki-dark:#85E89D">        run</span><span style="color:#E1E4E8;--shiki-dark:#E1E4E8">: </span><span style="color:#F97583;--shiki-dark:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          snow connection test -x</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          snow dcm deploy --target PROD -x</span></span>
+<span class="line"><span style="color:#9ECBFF;--shiki-dark:#9ECBFF">          dbt build --target prod --select state:modified+ --state ./prod-state</span></span></code></pre>
+</div>
+</div>
+<p>Notice what happens when a business analyst uses AI in Dev to build a new transformation:</p>
+<ol>
+<li>On PR open, <strong><code>dev-validate</code></strong> runs lint, secret scanning, schema-parity checks, and unit tests against seeded synthetic Dev data—giving fast feedback inside the PR.</li>
+<li>After peer review and merge to <code>main</code>, <strong><code>staging-integration</code></strong> deploys automatically onto a VPC-bound runner and verifies live connectors, IAM/RBAC, and idempotent DAG runs.</li>
+<li>Only after Staging is green—and a designated platform owner approves the <strong><code>production</code></strong> gate—does CI push the exact immutable artifact to Prod, with Delta Time Travel / Snowflake Time Travel ready for instant rollback.</li>
+</ol>
+<h3 id="lane-b-how-data-is-pushed-strictly-one-way-out-of-prod" tabindex="-1">Lane B: How data is pushed (strictly one-way out of Prod)</h3>
+<p>Raw production data is <strong>never</strong> dumped into Dev or Staging. Instead, Prod runs two audited, automated outbound jobs—each with a strict transformation boundary:</p>
+<ol>
+<li><strong><code>Prod → Pre-Prod</code> (Governed Subset Push):</strong> An automated, scheduled ETL job inside Prod extracts a stratified subset, strips PII and confidential business fields, pseudonymizes entity keys with a Pre-Prod-only KMS key, and writes the sanitized tables into Pre-Prod storage.</li>
+<li><strong><code>Prod → Dev</code> (Optional Metadata &amp; Stats Overlay Only):</strong> While Dev bootstraps purely from a <strong>Data Dictionary</strong> with zero Prod touch, an optional scheduled in-Prod profiler can export <strong>only</strong> DDL and k-anonymous statistical summaries (<code>profile.json</code>, zero raw rows) to tune Dev skew and flag dictionary drift.</li>
+</ol>
+<p>In <a href="post-ai-safe-data-platform-part-3-preprod-ml-security.html">Part 3: Locked Pre-Prod ML Enclave &amp; Guardrails</a>, we look closely at how to train ML models on that downstream Pre-Prod subset without leaking business secrets—and the workflow guardrails that compound over time.</p>
+</article>
+    <nav class="post-pager"><a href="post-ai-safe-data-platform-part-1-architecture.html">&larr; 4-Tier Architecture &amp; Self-Service Dev</a><a href="post-ai-safe-data-platform-part-3-preprod-ml-security.html">Locked Pre-Prod ML &amp; Platform Guardrails &rarr;</a></nav>
+  </main>
+
+  <aside class="post-toc" id="post-toc">
+    <div class="post-toc-head">ON THIS PAGE</div>
+    <nav class="post-toc-list"><a class="post-toc-link post-toc-l2" href="#how-to-generate-high-fidelity-mock-data-for-dev">How to generate high-fidelity mock data for Dev</a><a class="post-toc-link post-toc-l3" href="#stage-1-data-dictionary-first-zero-prod-access-on-day-1">Stage 1: Data Dictionary-first (zero Prod access on Day 1)</a><a class="post-toc-link post-toc-l3" href="#stage-2-optional-in-prod-k-anonymous-stats-overlay">Stage 2: Optional in-Prod k-anonymous stats overlay</a><a class="post-toc-link post-toc-l3" href="#topological-synthesis-edge-cases-dual-scale-presets">Topological synthesis, edge cases &amp; dual scale presets</a><a class="post-toc-link post-toc-l2" href="#staging-testing-actual-connections-before-prod">Staging: testing actual connections before Prod</a><a class="post-toc-link post-toc-l2" href="#how-ci-cd-is-implemented-and-how-code-vs-data-are-pushed">How CI/CD is implemented—and how code vs. data are pushed</a><a class="post-toc-link post-toc-l3" href="#lane-a-code-push-via-ci-cd-dev-staging-prod">Lane A: Code push via CI/CD (Dev → Staging → Prod)</a><a class="post-toc-link post-toc-l3" href="#lane-b-how-data-is-pushed-strictly-one-way-out-of-prod">Lane B: How data is pushed (strictly one-way out of Prod)</a></nav>
+  </aside>
+</div>
+
+<div class="post-sheet-scrim" id="sheet-scrim" hidden></div>
+<button class="post-sheet-bar" id="sheet-bar" type="button" aria-expanded="false" aria-controls="post-sheet">
+  <span class="post-sheet-bar-text">
+    <span class="post-sheet-bar-label">ON THIS PAGE</span>
+    <span class="post-sheet-bar-current" id="sheet-current">How to generate high-fidelity mock data for Dev</span>
+  </span>
+  <span class="post-sheet-caret">&#9652;</span>
+</button>
+<div class="post-sheet" id="post-sheet" hidden>
+  <div class="post-sheet-grab"></div>
+  <div class="post-sheet-seg" role="tablist">
+    <button type="button" role="tab" id="seg-sections" class="is-on" aria-selected="true">ON THIS PAGE</button>
+    <button type="button" role="tab" id="seg-posts" aria-selected="false">ALL POSTS (4)</button>
+  </div>
+  <div class="post-sheet-filter" id="sheet-filter" hidden>
+    <input type="search" id="sheet-filter-input" placeholder="Filter posts…" aria-label="Filter posts"/>
+  </div>
+  <div class="post-sheet-scroll" id="sheet-scroll"></div>
+</div>
+
+<script src="posts-index.js"></script>
+<script src="posts-nav.js"></script>
+</body>
+</html>
